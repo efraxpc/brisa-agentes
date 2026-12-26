@@ -21,13 +21,24 @@ variable "orcamento_mensal" {
 }
 
 variable "cerebro" {
-  description = "api = Claude con tu clave de Anthropic. gcp = Claude en Model Garden, cobrado por Google"
+  description = "api = Claude por la API de Anthropic, sin clave. gcp = Claude en Model Garden, cobrado por Google"
   type        = string
   default     = "api"
   validation {
     condition     = contains(["api", "gcp"], var.cerebro)
     error_message = "Usa api o gcp."
   }
+}
+
+variable "claude" {
+  description = "Identificadores de la conexión sin clave (Claude Console, Workload identity). No son secretos"
+  type = object({
+    regra_build  = string
+    regra_agente = string
+    organizacao  = string
+    conta        = string
+    espaco       = string
+  })
 }
 
 variable "imagem" {

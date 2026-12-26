@@ -1,5 +1,5 @@
 # La pirámide como puerta: si una capa falla, el build se detiene y la imagen no se publica.
-# SIN PROBAR en Google Cloud. Uso en el README.
+# Uso en el README.
 steps:
   - id: capa1-unitarias
     name: ghcr.io/astral-sh/uv:python3.12-bookworm-slim
@@ -7,11 +7,21 @@ steps:
   - id: capa2-trajetoria
     name: ghcr.io/astral-sh/uv:python3.12-bookworm-slim
     args: ["uv", "run", "--frozen", "python", "-m", "avaliacao.piramide", "2", "--max", "$_MAX_CAPA2"]
-    secretEnv: [ANTHROPIC_API_KEY]
+    env:
+      - IDENTIDADE_CONTA=$_CONTA
+      - ANTHROPIC_FEDERATION_RULE_ID=$_REGRA
+      - ANTHROPIC_ORGANIZATION_ID=$_ORG
+      - ANTHROPIC_SERVICE_ACCOUNT_ID=$_CLAUDE_CONTA
+      - ANTHROPIC_WORKSPACE_ID=$_ESPACO
   - id: capa3-golden-set
     name: ghcr.io/astral-sh/uv:python3.12-bookworm-slim
     args: ["uv", "run", "--frozen", "python", "-m", "avaliacao.piramide", "3"]
-    secretEnv: [ANTHROPIC_API_KEY]
+    env:
+      - IDENTIDADE_CONTA=$_CONTA
+      - ANTHROPIC_FEDERATION_RULE_ID=$_REGRA
+      - ANTHROPIC_ORGANIZATION_ID=$_ORG
+      - ANTHROPIC_SERVICE_ACCOUNT_ID=$_CLAUDE_CONTA
+      - ANTHROPIC_WORKSPACE_ID=$_ESPACO
   - id: historico
     name: ghcr.io/astral-sh/uv:python3.12-bookworm-slim
     args: ["uv", "run", "--frozen", "python", "gcp/guardar_historico.py", "$_COMMIT"]
@@ -20,11 +30,7 @@ steps:
     args: ["build", "-t", "$_REPOSITORIO/agente:$_COMMIT", "."]
 images: ["$_REPOSITORIO/agente:$_COMMIT"]
 substitutions:
-  _MAX_CAPA2: "10" # muestra de los 50 pedidos; "0" corre todos y cuesta más
-availableSecrets:
-  secretManager:
-    - versionName: projects/$PROJECT_ID/secrets/anthropic-api-key/versions/latest
-      env: ANTHROPIC_API_KEY
+  _MAX_CAPA2: "10" # muestra de los 32 pedidos; "0" corre todos y cuesta más
 options:
   logging: CLOUD_LOGGING_ONLY
   env:

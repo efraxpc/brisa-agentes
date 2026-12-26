@@ -81,14 +81,18 @@ Erros de propósito, para provar que as capas bloqueiam:
 
 ## Nuvem (GCP com Terraform)
 
-Infraestrutura criada com Terraform: Cloud Build como porta de qualidade, Artifact Registry, Secret Manager, Firestore, BigQuery e
-aviso de gasto. **Falta** a primeira imagem aprovada: só então nasce o Cloud Run, privado.
+Infraestrutura criada com Terraform: Cloud Build como porta de qualidade, Artifact Registry, Firestore, BigQuery e
+aviso de gasto. Nenhuma chave guardada: o Google confirma a identidade de cada conta e a Anthropic devolve um acesso de curta duração. **Falta** a primeira imagem aprovada: só então nasce o Cloud Run, privado.
 
     terraform -chdir=infra init
     terraform -chdir=infra test
     terraform -chdir=infra plan -out=v1.tfplan
+    terraform -chdir=infra apply v1.tfplan
+    gcloud builds submit --service-account=$(terraform -chdir=infra output -raw conta_build) \
+      --gcs-source-staging-dir=gs://$(terraform -chdir=infra output -raw bucket_fontes)/source \
+      --substitutions=$(terraform -chdir=infra output -raw substituicoes),_COMMIT=$(git rev-parse --short HEAD)
 
-`CEREBRO` escolhe de onde vem o Claude: `local` (Claude Code neste PC, só para estudo), `api` (nuvem) ou `gcp` (Model Garden).
+`CEREBRO` escolhe de onde vem o Claude: `local` (Claude Code neste PC, só para estudo), `api` (nuvem, sem chave) ou `gcp` (Model Garden).
 
 ## Fonte
 

@@ -13,3 +13,15 @@ output "bucket_fontes" {
 output "url_agente" {
   value = one(google_cloud_run_v2_service.agente[*].uri)
 }
+
+output "substituicoes" {
+  description = "Para gcloud builds submit --substitutions; falta agregar _COMMIT"
+  value = join(",", [
+    "_REPOSITORIO=${var.regiao}-docker.pkg.dev/${var.projeto}/${google_artifact_registry_repository.imagens.repository_id}",
+    "_CONTA=${google_service_account.build.email}",
+    "_REGRA=${var.claude.regra_build}",
+    "_ORG=${var.claude.organizacao}",
+    "_CLAUDE_CONTA=${var.claude.conta}",
+    "_ESPACO=${var.claude.espaco}",
+  ])
+}

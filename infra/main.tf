@@ -5,7 +5,7 @@ data "google_project" "atual" {
 resource "google_project_service" "apis" {
   for_each = toset(concat([
     "iam.googleapis.com",                                        # cuentas de servicio
-    "secretmanager.googleapis.com",                              # guarda la clave de Claude
+    "iamcredentials.googleapis.com",                             # Cloud Build demuestra a Claude quién es
     "firestore.googleapis.com",                                  # memoria de largo plazo
     "run.googleapis.com",                                        # ejecuta el agente
     "cloudbuild.googleapis.com",                                 # corre la pirámide antes de publicar
@@ -67,26 +67,6 @@ resource "google_project_iam_member" "build" {
   member   = google_service_account.build.member
 }
 
-# --- Clave de Claude. Terraform crea la caja vacía: el valor lo pones tú y nunca pasa por el estado ---
-resource "google_secret_manager_secret" "claude" {
-  secret_id = "anthropic-api-key"
-  replication {
-    user_managed {
-      replicas {
-        location = var.regiao
-      }
-    }
-  }
-  depends_on = [google_project_service.apis]
-}
-
-resource "google_secret_manager_secret_iam_member" "claude" {
-  for_each  = { agente = google_service_account.agente.member, build = google_service_account.build.member }
-  secret_id = google_secret_manager_secret.claude.id
-  role      = "roles/secretmanager.secretAccessor"
-  member    = each.value
-}
-
 # --- Memoria de largo plazo: recuerdos y fecha de vigencia de cada regla ---
 resource "google_firestore_database" "memoria" {
   name            = "(default)"
@@ -94,6 +74,13 @@ resource "google_firestore_database" "memoria" {
   type            = "FIRESTORE_NATIVE"
   deletion_policy = "DELETE"
   depends_on      = [google_project_service.apis, google_billing_budget.aviso]
+}
+
+# Cloud Build no entrega su identidad por el servidor de metadatos: la pide a esta API, y solo la suya.
+resource "google_service_account_iam_member" "build_identidad" {
+  service_account_id = google_service_account.build.name
+  role               = "roles/iam.serviceAccountOpenIdTokenCreator"
+  member             = google_service_account.build.member
 }
 
 # --- Imagen del agente ---
@@ -218,19 +205,20 @@ resource "google_cloud_run_v2_service" "agente" {
           value = env.value
         }
       }
+      # Identificadores, no claves: solo sirven junto con la identidad de esta cuenta de servicio.
       dynamic "env" {
-        for_each = var.cerebro == "api" ? [1] : []
+        for_each = var.cerebro == "api" ? {
+          ANTHROPIC_FEDERATION_RULE_ID = var.claude.regra_agente
+          ANTHROPIC_ORGANIZATION_ID    = var.claude.organizacao
+          ANTHROPIC_SERVICE_ACCOUNT_ID = var.claude.conta
+          ANTHROPIC_WORKSPACE_ID       = var.claude.espaco
+        } : {}
         content {
-          name = "ANTHROPIC_API_KEY"
-          value_source {
-            secret_key_ref {
-              secret  = google_secret_manager_secret.claude.secret_id
-              version = "latest"
-            }
-          }
+          name  = env.key
+          value = env.value
         }
       }
     }
   }
-  depends_on = [google_project_iam_member.agente, google_secret_manager_secret_iam_member.claude, google_billing_budget.aviso]
+  depends_on = [google_project_iam_member.agente, google_billing_budget.aviso]
 }

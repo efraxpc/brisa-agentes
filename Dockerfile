@@ -7,4 +7,4 @@ COPY agente ./agentes/agente
 COPY dados ./agentes/dados
 RUN useradd --create-home app
 USER app
-CMD ["adk", "api_server", "--host", "0.0.0.0", "--port", "8080", "/app/agentes"]
+CMD ["adk", "api_server", "--host", "0.0.0.0", "--port", "8080", "--no_use_local_storage", "/app/agentes"]

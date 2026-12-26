@@ -1,7 +1,7 @@
 """O cérebro é sempre Claude. Três modos, escolhidos com CEREBRO:
 
 local (padrão): Claude Code com a assinatura deste PC. Sem chave e sem cobrança por token.
-api:            API da Anthropic com ANTHROPIC_API_KEY. Gasta os créditos da conta; é o modo da nuvem.
+api:            API da Anthropic, sem chave na nuvem (identidade.py). Gasta os créditos da conta.
 gcp:            Claude servido pelo Google Cloud (Model Garden). Cobra no projeto GCP.
 
 Nenhum modo usa Gemini nem o saldo do Google AI Studio.
@@ -17,6 +17,8 @@ from pathlib import Path
 from google.adk.models import BaseLlm
 from google.adk.models.llm_response import LlmResponse
 from google.genai import types
+
+from .identidade import cliente_anthropic
 
 MODELO_AGENTE = os.getenv("MODELO_AGENTE", "claude-sonnet-5-5")
 MODELO_JUIZ = os.getenv("MODELO_JUIZ", "claude-opus-5-5")
@@ -138,16 +140,17 @@ def cerebro_do_agente() -> BaseLlm:
         return Claude(model=MODELO_AGENTE)
     if modo() == "api":
         from google.adk.models.anthropic_llm import AnthropicLlm
-        return AnthropicLlm(model=MODELO_AGENTE)
+        com_regra = os.getenv("ANTHROPIC_FEDERATION_RULE_ID")
+        return AnthropicLlm(model=MODELO_AGENTE, client=cliente_anthropic() if com_regra else None)
     return ClaudeLocal(model=MODELO_AGENTE)
 
 
 async def perguntar_ao_juiz(sistema: str, pedido: str) -> tuple[str, int, int]:
     if modo() == "local":
         return await claude_local(sistema, pedido, MODELO_JUIZ)
-    from anthropic import AnthropicError, AsyncAnthropic, AsyncAnthropicVertex
+    from anthropic import AnthropicError, AsyncAnthropicVertex
     try:
-        cliente = AsyncAnthropic() if modo() == "api" else AsyncAnthropicVertex(
+        cliente = cliente_anthropic() if modo() == "api" else AsyncAnthropicVertex(
             project_id=os.environ["GOOGLE_CLOUD_PROJECT"], region=os.getenv("GOOGLE_CLOUD_LOCATION", "global"))
         r = await cliente.messages.create(model=MODELO_JUIZ, max_tokens=4000, system=sistema, messages=[{"role": "user", "content": pedido}])
     except AnthropicError as e:

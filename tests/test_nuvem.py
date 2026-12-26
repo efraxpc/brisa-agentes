@@ -77,3 +77,30 @@ def test_firestore_devolve_o_mesmo_que_o_arquivo(monkeypatch):
     monkeypatch.setattr(banco, "cliente", Firestore)
     monkeypatch.setenv("MEMORIA", "firestore")
     assert antes and memoria.buscar_memorias("assistencia") == antes
+
+
+@pytest.fixture
+def regra(monkeypatch):
+    for nome in ("FEDERATION_RULE_ID", "ORGANIZATION_ID", "SERVICE_ACCOUNT_ID", "WORKSPACE_ID"):
+        monkeypatch.setenv(f"ANTHROPIC_{nome}", nome.lower())
+    monkeypatch.setenv("CEREBRO", "api")
+
+
+def test_com_regra_nao_usa_chave(monkeypatch, regra):
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "nao-deve-ser-usada")
+    cliente = cerebro.cerebro_do_agente().client
+    assert cliente.credentials is not None and cliente.api_key is None
+
+
+@pytest.mark.parametrize("conta,esperadas", [("", ["identity"]), ("build@x", ["token", "build@x:generateIdToken"])])
+def test_identidade_no_cloud_run_e_no_cloud_build(monkeypatch, conta, esperadas):
+    from agente import identidade
+    chamadas = []
+
+    def abrir(url, cabecalhos, dados=None):
+        chamadas.append(url.split("?")[0].split("/")[-1])
+        return "jwt" if "/identity" in url else json.dumps({"access_token": "a", "token": "jwt"})
+
+    monkeypatch.setattr(identidade, "_abrir", abrir)
+    monkeypatch.setenv("IDENTIDADE_CONTA", conta)
+    assert identidade.token_do_google() == "jwt" and chamadas == esperadas

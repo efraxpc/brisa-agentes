@@ -4,6 +4,13 @@ mock_provider "google" {}
 variables {
   projeto           = "projeto-ficticio"
   conta_faturamento = "000000-000000-000000"
+  claude = {
+    regra_build  = "fdrl_build"
+    regra_agente = "fdrl_agente"
+    organizacao  = "org"
+    conta        = "svac"
+    espaco       = "wrkspc"
+  }
 }
 
 run "sin_imagen_no_hay_servicio" {
@@ -39,20 +46,20 @@ run "claude_por_api_sin_vertex" {
     error_message = "Con la API de Anthropic no hace falta Vertex"
   }
   assert {
-    condition     = contains([for e in google_cloud_run_v2_service.agente[0].template[0].containers[0].env : e.name], "ANTHROPIC_API_KEY")
-    error_message = "Cloud Run necesita la clave desde Secret Manager"
+    condition     = one([for e in google_cloud_run_v2_service.agente[0].template[0].containers[0].env : e.value if e.name == "ANTHROPIC_FEDERATION_RULE_ID"]) == "fdrl_agente"
+    error_message = "Cloud Run debe usar su propia regla, no la de Cloud Build"
   }
 }
 
-run "claude_en_gcp_no_usa_la_clave" {
+run "claude_en_gcp_no_usa_la_regla" {
   command = plan
   variables {
     imagem  = "exemplo/agente:1"
     cerebro = "gcp"
   }
   assert {
-    condition     = contains(keys(google_project_service.apis), "aiplatform.googleapis.com") && !contains([for e in google_cloud_run_v2_service.agente[0].template[0].containers[0].env : e.name], "ANTHROPIC_API_KEY")
-    error_message = "En modo gcp se usa Vertex y no la clave"
+    condition     = contains(keys(google_project_service.apis), "aiplatform.googleapis.com") && !contains([for e in google_cloud_run_v2_service.agente[0].template[0].containers[0].env : e.name], "ANTHROPIC_FEDERATION_RULE_ID")
+    error_message = "En modo gcp se usa Vertex y no la regla"
   }
 }
 
