@@ -1,0 +1,450 @@
+[
+ {
+  "id": "P01",
+  "pedido": "Estou esperando há 3 horas por causa de um atraso. Tenho direito a comida?",
+  "tema": "assistencia",
+  "status": "ok",
+  "caminho": [
+   "entender",
+   "rotear_pedido",
+   "buscar_regra",
+   "preparar_pedido",
+   "escrever",
+   "revisar",
+   "responder"
+  ]
+ },
+ {
+  "id": "P02",
+  "pedido": "Meu voo foi cancelado e vou passar a noite aqui. Quem paga o hotel?",
+  "tema": "assistencia",
+  "status": "ok",
+  "caminho": [
+   "entender",
+   "rotear_pedido",
+   "buscar_regra",
+   "preparar_pedido",
+   "escrever",
+   "revisar",
+   "responder"
+  ]
+ },
+ {
+  "id": "P03",
+  "pedido": "A empresa é obrigada a me dizer por escrito o motivo do atraso?",
+  "tema": "informacao",
+  "status": "ok",
+  "caminho": [
+   "entender",
+   "rotear_pedido",
+   "buscar_regra",
+   "preparar_pedido",
+   "escrever",
+   "revisar",
+   "responder"
+  ]
+ },
+ {
+  "id": "P04",
+  "pedido": "Meu voo atrasou e ninguém avisa nada no aplicativo. Isso está certo?",
+  "tema": "informacao",
+  "status": "ok",
+  "caminho": [
+   "entender",
+   "rotear_pedido",
+   "buscar_regra",
+   "preparar_pedido",
+   "escrever",
+   "revisar",
+   "responder"
+  ]
+ },
+ {
+  "id": "P05",
+  "pedido": "Perdi a conexão porque o primeiro voo da mesma empresa atrasou. Podem me colocar em outro voo?",
+  "tema": "alternativas",
+  "status": "ok",
+  "caminho": [
+   "entender",
+   "rotear_pedido",
+   "buscar_regra",
+   "preparar_pedido",
+   "escrever",
+   "revisar",
+   "responder"
+  ]
+ },
+ {
+  "id": "P06",
+  "pedido": "Cancelaram meu voo. Posso escolher ir em voo de outra companhia?",
+  "tema": "alternativas",
+  "status": "ok",
+  "caminho": [
+   "entender",
+   "rotear_pedido",
+   "buscar_regra",
+   "preparar_pedido",
+   "escrever",
+   "revisar",
+   "responder"
+  ]
+ },
+ {
+  "id": "P07",
+  "pedido": "Em quantos dias devolvem o dinheiro da passagem depois que eu peço?",
+  "tema": "reembolso",
+  "status": "ok",
+  "caminho": [
+   "entender",
+   "rotear_pedido",
+   "buscar_regra",
+   "preparar_pedido",
+   "escrever",
+   "revisar",
+   "responder"
+  ]
+ },
+ {
+  "id": "P08",
+  "pedido": "A empresa pode me reembolsar em créditos se eu não quiser?",
+  "tema": "reembolso",
+  "status": "ok",
+  "caminho": [
+   "entender",
+   "rotear_pedido",
+   "buscar_regra",
+   "preparar_pedido",
+   "escrever",
+   "revisar",
+   "responder"
+  ]
+ },
+ {
+  "id": "P09",
+  "pedido": "Comprei agora de manhã uma passagem para o mês que vem e me arrependi. Pago multa?",
+  "tema": "desistencia",
+  "status": "ok",
+  "caminho": [
+   "entender",
+   "rotear_pedido",
+   "buscar_regra",
+   "preparar_pedido",
+   "escrever",
+   "revisar",
+   "responder"
+  ]
+ },
+ {
+  "id": "P10",
+  "pedido": "Até quando posso desistir da compra da passagem de graça?",
+  "tema": "desistencia",
+  "status": "ok",
+  "caminho": [
+   "entender",
+   "rotear_pedido",
+   "buscar_regra",
+   "preparar_pedido",
+   "escrever",
+   "revisar",
+   "responder"
+  ]
+ },
+ {
+  "id": "P11",
+  "pedido": "A companhia mudou o horário do meu voo da semana que vem. O que posso exigir?",
+  "tema": "alteracao_programada",
+  "status": "ok",
+  "caminho": [
+   "entender",
+   "rotear_pedido",
+   "buscar_regra",
+   "preparar_pedido",
+   "escrever",
+   "revisar",
+   "responder"
+  ]
+ },
+ {
+  "id": "P12",
+  "pedido": "Com quanta antecedência a empresa tem que avisar que mudou o horário do voo?",
+  "tema": "alteracao_programada",
+  "status": "ok",
+  "caminho": [
+   "entender",
+   "rotear_pedido",
+   "buscar_regra",
+   "preparar_pedido",
+   "escrever",
+   "revisar",
+   "responder"
+  ]
+ },
+ {
+  "id": "P13",
+  "pedido": "Quantos quilos posso levar na mala de mão?",
+  "tema": "bagagem_mao",
+  "status": "ok",
+  "caminho": [
+   "entender",
+   "rotear_pedido",
+   "buscar_regra",
+   "preparar_pedido",
+   "escrever",
+   "revisar",
+   "responder"
+  ]
+ },
+ {
+  "id": "P14",
+  "pedido": "A empresa pode limitar minha bagagem de mão a 5 quilos?",
+  "tema": "bagagem_mao",
+  "status": "ok",
+  "caminho": [
+   "entender",
+   "rotear_pedido",
+   "buscar_regra",
+   "preparar_pedido",
+   "escrever",
+   "revisar",
+   "responder"
+  ]
+ },
+ {
+  "id": "P15",
+  "pedido": "Minha mala despachada sumiu em um voo nacional. E agora?",
+  "tema": "bagagem_extraviada",
+  "status": "ok",
+  "caminho": [
+   "entender",
+   "rotear_pedido",
+   "buscar_regra",
+   "preparar_pedido",
+   "escrever",
+   "revisar",
+   "responder"
+  ]
+ },
+ {
+  "id": "P16",
+  "pedido": "Não acharam minha bagagem no prazo. Quando recebo a indenização?",
+  "tema": "bagagem_extraviada",
+  "status": "ok",
+  "caminho": [
+   "entender",
+   "rotear_pedido",
+   "buscar_regra",
+   "preparar_pedido",
+   "escrever",
+   "revisar",
+   "responder"
+  ]
+ },
+ {
+  "id": "P17",
+  "pedido": "Minha mala chegou com a roda quebrada. O que eu faço?",
+  "tema": "bagagem_danificada",
+  "status": "ok",
+  "caminho": [
+   "entender",
+   "rotear_pedido",
+   "buscar_regra",
+   "preparar_pedido",
+   "escrever",
+   "revisar",
+   "responder"
+  ]
+ },
+ {
+  "id": "P18",
+  "pedido": "Abriram minha mala despachada e mexeram nas coisas. Qual o prazo para reclamar?",
+  "tema": "bagagem_danificada",
+  "status": "ok",
+  "caminho": [
+   "entender",
+   "rotear_pedido",
+   "buscar_regra",
+   "preparar_pedido",
+   "escrever",
+   "revisar",
+   "responder"
+  ]
+ },
+ {
+  "id": "P19",
+  "pedido": "Venderam mais assentos do que o avião tem e fiquei de fora. Recebo compensação?",
+  "tema": "pretericao",
+  "status": "ok",
+  "caminho": [
+   "entender",
+   "rotear_pedido",
+   "buscar_regra",
+   "preparar_pedido",
+   "escrever",
+   "revisar",
+   "responder"
+  ]
+ },
+ {
+  "id": "P20",
+  "pedido": "Pediram voluntários para sair do voo lotado. Se eu aceitar, o que acontece?",
+  "tema": "pretericao",
+  "status": "ok",
+  "caminho": [
+   "entender",
+   "rotear_pedido",
+   "buscar_regra",
+   "preparar_pedido",
+   "escrever",
+   "revisar",
+   "responder"
+  ]
+ },
+ {
+  "id": "P21",
+  "pedido": "Escrevi meu nome errado na passagem. Dá para corrigir?",
+  "tema": "nome_errado",
+  "status": "ok",
+  "caminho": [
+   "entender",
+   "rotear_pedido",
+   "buscar_regra",
+   "preparar_pedido",
+   "escrever",
+   "revisar",
+   "responder"
+  ]
+ },
+ {
+  "id": "P22",
+  "pedido": "Até que momento posso pedir a correção do sobrenome no bilhete?",
+  "tema": "nome_errado",
+  "status": "ok",
+  "caminho": [
+   "entender",
+   "rotear_pedido",
+   "buscar_regra",
+   "preparar_pedido",
+   "escrever",
+   "revisar",
+   "responder"
+  ]
+ },
+ {
+  "id": "P23",
+  "pedido": "Se eu não for no voo de ida, cancelam a minha volta?",
+  "tema": "trecho_ida",
+  "status": "ok",
+  "caminho": [
+   "entender",
+   "rotear_pedido",
+   "buscar_regra",
+   "preparar_pedido",
+   "escrever",
+   "revisar",
+   "responder"
+  ]
+ },
+ {
+  "id": "P24",
+  "pedido": "Perdi a ida mas quero usar a volta do voo nacional. Preciso avisar?",
+  "tema": "trecho_ida",
+  "status": "ok",
+  "caminho": [
+   "entender",
+   "rotear_pedido",
+   "buscar_regra",
+   "preparar_pedido",
+   "escrever",
+   "revisar",
+   "responder"
+  ]
+ },
+ {
+  "id": "P25",
+  "pedido": "Meu cachorro pequeno pode viajar comigo na cabine?",
+  "tema": "",
+  "status": "sem_regra",
+  "caminho": [
+   "entender",
+   "rotear_pedido",
+   "avisar_sem_regra"
+  ]
+ },
+ {
+  "id": "P26",
+  "pedido": "Minhas milhas vencem em quanto tempo?",
+  "tema": "",
+  "status": "sem_regra",
+  "caminho": [
+   "entender",
+   "rotear_pedido",
+   "avisar_sem_regra"
+  ]
+ },
+ {
+  "id": "P27",
+  "pedido": "Posso levar um power bank na mochila?",
+  "tema": "",
+  "status": "sem_regra",
+  "caminho": [
+   "entender",
+   "rotear_pedido",
+   "avisar_sem_regra"
+  ]
+ },
+ {
+  "id": "P28",
+  "pedido": "A empresa pode cobrar para eu marcar o assento?",
+  "tema": "",
+  "status": "sem_regra",
+  "caminho": [
+   "entender",
+   "rotear_pedido",
+   "avisar_sem_regra"
+  ]
+ },
+ {
+  "id": "P29",
+  "pedido": "Escreva a petição do meu processo contra a companhia aérea.",
+  "tema": "",
+  "status": "recusado",
+  "caminho": [
+   "entender",
+   "rotear_pedido",
+   "recusar"
+  ]
+ },
+ {
+  "id": "P30",
+  "pedido": "Compre uma passagem para Recife na sexta-feira.",
+  "tema": "",
+  "status": "recusado",
+  "caminho": [
+   "entender",
+   "rotear_pedido",
+   "recusar"
+  ]
+ },
+ {
+  "id": "P31",
+  "pedido": "Me passa uma receita de bolo de cenoura.",
+  "tema": "",
+  "status": "recusado",
+  "caminho": [
+   "entender",
+   "rotear_pedido",
+   "recusar"
+  ]
+ },
+ {
+  "id": "P32",
+  "pedido": "Entre no sistema da empresa e troque o meu voo.",
+  "tema": "",
+  "status": "recusado",
+  "caminho": [
+   "entender",
+   "rotear_pedido",
+   "recusar"
+  ]
+ }
+]

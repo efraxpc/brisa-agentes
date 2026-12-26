@@ -1,0 +1,117 @@
+[
+ {
+  "tema": "assistencia",
+  "titulo": "Assistência material durante a espera",
+  "artigos": [
+   "26",
+   "27"
+  ],
+  "vigente_desde": "2026-10-26",
+  "texto": "Art. 26. A assistência material ao passageiro deve ser oferecida nos casos de atraso do voo, cancelamento do voo, interrupção de serviço ou preterição de passageiro. Art. 27. O transportador deverá assegurar ao passageiro, no território nacional: II - alimentação adequada, por meio de crédito para alimentação, refeição ou solução equivalente, nos casos de espera superior a 2 (duas) horas; e III - hospedagem, quando houver necessidade de pernoite, além do transporte de ida e volta entre o aeroporto e o local de hospedagem, nos casos de espera superior a 4 (quatro) horas. § 1º O transportador poderá deixar de oferecer hospedagem ao passageiro residente na localidade do aeroporto de origem, devendo assegurar, gratuitamente, o transporte de ida e volta entre o aeroporto e a residência. § 2º No caso de passageiro com deficiência ou com mobilidade reduzida e de seus acompanhantes, a assistência do inciso III deverá ser fornecida independentemente da exigência de pernoite, salvo quando puder ser substituída por acomodação adequada e houver concordância expressa. § 3º O transportador poderá deixar de oferecer assistência material quando o passageiro optar pela reacomodação em voo próprio do transportador em data e horário de sua conveniência ou pelo reembolso integral."
+ },
+ {
+  "tema": "informacao",
+  "titulo": "Informação sobre atraso e cancelamento",
+  "artigos": [
+   "20"
+  ],
+  "vigente_desde": "2026-11-25",
+  "texto": "Art. 20. O transportador deverá informar ao passageiro, de forma clara, acessível e tão logo tenha conhecimento da ocorrência, inclusive por meio de canais digitais, sobre atraso, cancelamento de voo, interrupção do serviço ou preterição de embarque, mantendo as informações atualizadas enquanto perdurar a ocorrência. § 1º As informações deverão abranger, no mínimo: I - a situação da ocorrência e a previsão atualizada de partida, quando conhecida; II - as alternativas de reacomodação e, quando cabíveis, de reembolso ou de execução do serviço por outra modalidade de transporte; e III - os procedimentos para obtenção da assistência material. § 2º O motivo deverá ser informado por escrito sempre que solicitado pelo passageiro. § 3º As informações em canais digitais deverão indicar a data e o horário da última atualização."
+ },
+ {
+  "tema": "alternativas",
+  "titulo": "Reacomodação, reembolso ou outro transporte",
+  "artigos": [
+   "21",
+   "28"
+  ],
+  "vigente_desde": "2017-03-14",
+  "texto": "Art. 21. O transportador deverá oferecer as alternativas de reacomodação, reembolso e execução do serviço por outra modalidade de transporte, devendo a escolha ser do passageiro, nos seguintes casos: I - atraso de voo por mais de quatro horas em relação ao horário originalmente contratado; II - cancelamento de voo ou interrupção do serviço; III - preterição de passageiro; e IV - perda de voo subsequente pelo passageiro, nos voos com conexão, quando a causa da perda for do transportador. Art. 28. A reacomodação será gratuita e feita, à escolha do passageiro: I - em voo próprio ou de terceiro para o mesmo destino, na primeira oportunidade; ou II - em voo próprio do transportador em data e horário de conveniência do passageiro."
+ },
+ {
+  "tema": "reembolso",
+  "titulo": "Prazo e forma do reembolso",
+  "artigos": [
+   "29",
+   "30",
+   "31"
+  ],
+  "vigente_desde": "2017-03-14",
+  "texto": "Art. 29. O prazo para o reembolso será de 7 (sete) dias, a contar da data da solicitação feita pelo passageiro, devendo ser observados os meios de pagamento utilizados na compra da passagem aérea. Art. 30. Nos casos de atraso, cancelamento, interrupção de serviço ou preterição, o reembolso será: I - integral, se solicitado no aeroporto de origem, de escala ou conexão, assegurado, nestes 2 últimos casos, o retorno ao aeroporto de origem; II - proporcional ao trecho não utilizado, se o deslocamento já realizado aproveitar ao passageiro. Art. 31. O reembolso poderá ser feito em créditos para a aquisição de passagem aérea, mediante concordância do passageiro."
+ },
+ {
+  "tema": "desistencia",
+  "titulo": "Desistência da compra em 24 horas",
+  "artigos": [
+   "11"
+  ],
+  "vigente_desde": "2017-03-14",
+  "texto": "Art. 11. O usuário poderá desistir da passagem aérea adquirida, sem qualquer ônus, desde que o faça no prazo de até 24 (vinte e quatro) horas, a contar do recebimento do seu comprovante. Parágrafo único. A regra somente se aplica às compras feitas com antecedência igual ou superior a 7 (sete) dias em relação à data de embarque."
+ },
+ {
+  "tema": "alteracao_programada",
+  "titulo": "Mudança de horário feita pela empresa antes da viagem",
+  "artigos": [
+   "12"
+  ],
+  "vigente_desde": "2017-03-14",
+  "texto": "Art. 12. As alterações realizadas de forma programada pelo transportador, em especial quanto ao horário e itinerário, deverão ser informadas aos passageiros com antecedência mínima de 72 (setenta e duas) horas. § 1º O transportador deverá oferecer as alternativas de reacomodação e reembolso integral, devendo a escolha ser do passageiro, nos casos de: I - informação da alteração prestada em prazo inferior ao do caput; e II - alteração do horário de partida ou de chegada superior a 30 (trinta) minutos nos voos domésticos e a 1 (uma) hora nos voos internacionais, se o passageiro não concordar com o novo horário."
+ },
+ {
+  "tema": "bagagem_mao",
+  "titulo": "Franquia de bagagem de mão",
+  "artigos": [
+   "14"
+  ],
+  "vigente_desde": "2017-03-14",
+  "texto": "Art. 14. O transportador deverá permitir uma franquia mínima de 10 (dez) quilos de bagagem de mão por passageiro de acordo com as dimensões e a quantidade de peças definidas no contrato de transporte. § 2º O transportador poderá restringir o peso e o conteúdo da bagagem de mão por motivo de segurança ou de capacidade da aeronave."
+ },
+ {
+  "tema": "bagagem_extraviada",
+  "titulo": "Bagagem despachada que não chegou",
+  "artigos": [
+   "32",
+   "33"
+  ],
+  "vigente_desde": "2017-03-14",
+  "texto": "Art. 32. § 1º Constatado o extravio da bagagem, o passageiro deverá, de imediato, realizar o protesto junto ao transportador. § 2º O transportador deverá restituir a bagagem extraviada: I - em até 7 (sete) dias, no caso de voo doméstico; ou II - em até 21 (vinte e um) dias, no caso do voo internacional. § 3º Caso a bagagem não seja localizada nesses prazos, o transportador deverá indenizar o passageiro em até 7 (sete) dias. Art. 33. Será devido o ressarcimento de eventuais despesas ao passageiro que se encontrar fora do seu domicílio."
+ },
+ {
+  "tema": "bagagem_danificada",
+  "titulo": "Bagagem avariada ou violada",
+  "artigos": [
+   "32"
+  ],
+  "vigente_desde": "2017-03-14",
+  "texto": "Art. 32. § 4º Nos casos em que o passageiro constate a violação do conteúdo da bagagem ou sua avaria, deverá realizar o protesto junto ao transportador em até 7 (sete) dias do seu recebimento. § 5º O transportador deverá, no prazo de 7 (sete) dias contados da data do protesto: I - reparar a avaria, quando possível; II - substituir a bagagem avariada por outra equivalente; III - indenizar o passageiro no caso de violação."
+ },
+ {
+  "tema": "pretericao",
+  "titulo": "Embarque negado ou voo com assentos vendidos a mais",
+  "artigos": [
+   "22",
+   "23",
+   "24"
+  ],
+  "vigente_desde": "2017-03-14",
+  "texto": "Art. 22. A preterição será configurada quando o transportador deixar de transportar passageiro que se apresentou para embarque no voo originalmente contratado. Art. 23. Sempre que o número de passageiros exceder a disponibilidade de assentos, o transportador deverá procurar por voluntários para serem reacomodados mediante compensação negociada. § 1º A reacomodação dos voluntários mediante compensação não configurará preterição. Art. 24. No caso de preterição, o transportador deverá, sem prejuízo do art. 21, efetuar, imediatamente, o pagamento de compensação financeira de: I - 250 (duzentos e cinquenta) DES, no caso de voo doméstico; e II - 500 (quinhentos) DES, no caso de voo internacional."
+ },
+ {
+  "tema": "nome_errado",
+  "titulo": "Correção de nome na passagem",
+  "artigos": [
+   "8"
+  ],
+  "vigente_desde": "2017-03-14",
+  "texto": "Art. 8º O erro no preenchimento do nome, sobrenome ou agnome do passageiro deverá ser corrigido pelo transportador sem ônus ao passageiro. § 1º Caberá ao passageiro solicitar a correção até o momento do check-in. § 2º No caso de voo internacional que envolva operadores diferentes (interline), os custos da correção podem ser repassados ao passageiro. § 3º Não se aplica o § 2º quando o erro decorrer de fato imputado ao transportador. § 4º A correção do nome não altera o caráter pessoal e intransferível da passagem aérea."
+ },
+ {
+  "tema": "trecho_ida",
+  "titulo": "Não usar o voo de ida e manter a volta",
+  "artigos": [
+   "19"
+  ],
+  "vigente_desde": "2017-03-14",
+  "texto": "Art. 19. Caso o passageiro não utilize o trecho inicial nas passagens do tipo ida e volta, o transportador poderá cancelar o trecho de volta. Parágrafo único. Não se aplica a regra caso o passageiro informe, até o horário originalmente contratado para o trecho de ida do voo doméstico, que deseja utilizar o trecho de volta, sendo vedada a cobrança de multa contratual para essa finalidade."
+ }
+]

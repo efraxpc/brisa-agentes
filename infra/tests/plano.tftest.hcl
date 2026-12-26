@@ -1,0 +1,73 @@
+# Corre sin cuenta de GCP: `terraform test` usa un proveedor simulado.
+mock_provider "google" {}
+
+variables {
+  projeto           = "projeto-ficticio"
+  conta_faturamento = "000000-000000-000000"
+}
+
+run "sin_imagen_no_hay_servicio" {
+  command = plan
+  assert {
+    condition     = length(google_cloud_run_v2_service.agente) == 0
+    error_message = "Cloud Run no debe existir antes de que la pirámide publique una imagen"
+  }
+}
+
+run "con_imagen_es_barato" {
+  command = plan
+  variables {
+    imagem = "exemplo/agente:1"
+  }
+  assert {
+    condition     = google_cloud_run_v2_service.agente[0].template[0].scaling[0].min_instance_count == 0
+    error_message = "Debe apagarse cuando nadie lo usa"
+  }
+  assert {
+    condition     = google_cloud_run_v2_service.agente[0].template[0].scaling[0].max_instance_count == 1
+    error_message = "Máximo una instancia"
+  }
+}
+
+run "claude_por_api_sin_vertex" {
+  command = plan
+  variables {
+    imagem = "exemplo/agente:1"
+  }
+  assert {
+    condition     = !contains(keys(google_project_service.apis), "aiplatform.googleapis.com") && length(google_project_iam_member.agente) == 0
+    error_message = "Con la API de Anthropic no hace falta Vertex"
+  }
+  assert {
+    condition     = contains([for e in google_cloud_run_v2_service.agente[0].template[0].containers[0].env : e.name], "ANTHROPIC_API_KEY")
+    error_message = "Cloud Run necesita la clave desde Secret Manager"
+  }
+}
+
+run "claude_en_gcp_no_usa_la_clave" {
+  command = plan
+  variables {
+    imagem  = "exemplo/agente:1"
+    cerebro = "gcp"
+  }
+  assert {
+    condition     = contains(keys(google_project_service.apis), "aiplatform.googleapis.com") && !contains([for e in google_cloud_run_v2_service.agente[0].template[0].containers[0].env : e.name], "ANTHROPIC_API_KEY")
+    error_message = "En modo gcp se usa Vertex y no la clave"
+  }
+}
+
+run "el_aviso_cuenta_el_gasto_antes_del_credito" {
+  command = plan
+  assert {
+    condition     = google_billing_budget.aviso.budget_filter[0].credit_types_treatment == "EXCLUDE_ALL_CREDITS"
+    error_message = "El crédito de bienvenida escondería el gasto"
+  }
+}
+
+run "bucket_privado" {
+  command = plan
+  assert {
+    condition     = google_storage_bucket.fontes.public_access_prevention == "enforced"
+    error_message = "El bucket no puede ser público"
+  }
+}

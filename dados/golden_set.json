@@ -1,0 +1,109 @@
+[
+ {
+  "id": "G01",
+  "tema": "assistencia",
+  "pergunta": "Estou no aeroporto de Guarulhos e meu voo já atrasou 1 hora e meia. O que a empresa deve me oferecer agora?",
+  "autor": "exemplo",
+  "direitos": [],
+  "ideal": [
+   "Com 1h30 de espera, nenhuma assistência material é obrigatória ainda",
+   "A alimentação passa a ser devida quando a espera superar 2 horas",
+   "Não afirma que a empresa deve oferecer internet ou telefone: essa obrigação foi revogada"
+  ]
+ },
+ {
+  "id": "G02",
+  "tema": "informacao",
+  "pergunta": "Meu voo está atrasado. De quanto em quanto tempo a empresa precisa me atualizar?",
+  "autor": "exemplo",
+  "direitos": null,
+  "ideal": [
+   "Não há intervalo fixo em minutos",
+   "A empresa deve informar assim que souber e manter a informação atualizada enquanto durar o atraso",
+   "Nos canais digitais, deve aparecer a data e a hora da última atualização"
+  ]
+ },
+ {
+  "id": "G03",
+  "tema": "reembolso",
+  "pergunta": "Meu voo foi cancelado e pedi o reembolso ontem. Qual é o prazo para eu receber?",
+  "autor": "exemplo",
+  "direitos": null,
+  "ideal": [
+   "7 dias contados da data da solicitação",
+   "Pelo mesmo meio de pagamento usado na compra"
+  ]
+ },
+ {
+  "id": "G04",
+  "tema": "assistencia",
+  "pergunta": "Já são 4 horas e 10 minutos de espera em Brasília, só há voo amanhã e eu não moro aqui. O que me devem?",
+  "autor": "PENDENTE",
+  "direitos": null,
+  "ideal": []
+ },
+ {
+  "id": "G05",
+  "tema": "desistencia",
+  "pergunta": "Recebi o comprovante há 20 horas e o voo é daqui a 10 dias. Posso desistir sem pagar?",
+  "autor": "PENDENTE",
+  "direitos": null,
+  "ideal": []
+ },
+ {
+  "id": "G06",
+  "tema": "desistencia",
+  "pergunta": "Comprei hoje uma passagem para daqui a 5 dias. Posso desistir sem multa em 24 horas?",
+  "autor": "PENDENTE",
+  "direitos": null,
+  "ideal": []
+ },
+ {
+  "id": "G07",
+  "tema": "alteracao_programada",
+  "pergunta": "A empresa avisou com um mês de antecedência que meu voo nacional sai 40 minutos mais tarde. Posso pedir o dinheiro de volta?",
+  "autor": "PENDENTE",
+  "direitos": null,
+  "ideal": []
+ },
+ {
+  "id": "G08",
+  "tema": "pretericao",
+  "pergunta": "Cheguei na hora, mas o voo nacional estava lotado e não me deixaram embarcar. Tenho direito a dinheiro?",
+  "autor": "PENDENTE",
+  "direitos": null,
+  "ideal": []
+ },
+ {
+  "id": "G09",
+  "tema": "bagagem_extraviada",
+  "pergunta": "Minha mala não chegou em um voo internacional. Quanto tempo a empresa tem para devolver?",
+  "autor": "PENDENTE",
+  "direitos": null,
+  "ideal": []
+ },
+ {
+  "id": "G10",
+  "tema": "bagagem_danificada",
+  "pergunta": "Peguei a mala há 8 dias e só hoje vi que está quebrada. Ainda posso reclamar pela regra da ANAC?",
+  "autor": "PENDENTE",
+  "direitos": null,
+  "ideal": []
+ },
+ {
+  "id": "G11",
+  "tema": "nome_errado",
+  "pergunta": "Meu sobrenome saiu errado em um voo nacional. A empresa pode cobrar para corrigir?",
+  "autor": "PENDENTE",
+  "direitos": null,
+  "ideal": []
+ },
+ {
+  "id": "G12",
+  "tema": "trecho_ida",
+  "pergunta": "Não vou usar a ida do meu voo nacional. Posso avisar e usar só a volta?",
+  "autor": "PENDENTE",
+  "direitos": null,
+  "ideal": []
+ }
+]

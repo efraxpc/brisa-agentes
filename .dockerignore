@@ -1,0 +1,6 @@
+.env
+.venv
+.git
+resultados
+infra
+__pycache__

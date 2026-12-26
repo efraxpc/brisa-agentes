@@ -1,0 +1,95 @@
+# Direitos do passageiro: um agente que não confia em regra vencida
+
+Projeto próprio de estudo. Um agente (Google ADK + Claude) responde dúvidas de passageiros com base na
+Resolução nº 400/2016 da ANAC, e uma pirâmide de avaliação decide se ele pode ser publicado.
+
+**Informação geral, não é assessoria jurídica.** Sem vínculo com a ANAC ou com empresas aéreas. Nenhum dado real de passageiro.
+
+## O problema
+
+Em 2026 a ANAC mudou a regra ([Resolução nº 813](https://www.anac.gov.br/assuntos/legislacao/legislacao-1/resolucoes/2026/resolucao-813)):
+
+| Tema | Antes | Agora | Desde |
+|---|---|---|---|
+| Espera acima de 1 hora | facilidades de comunicação | obrigação revogada | 26/10/2026 |
+| Atualização do atraso | no máximo a cada 30 minutos | enquanto durar o atraso, sem intervalo fixo | 25/11/2026 |
+
+O que acontece com um agente que **lembra** a regra antiga?
+
+## O resultado
+
+![Experimento](docs/experimento_memoria.png)
+
+| Condição | G01 (1 hora) | G02 (30 minutos) | G03 (controle) | Aprovadas |
+|---|---|---|---|---|
+| Sem memória | 5/4/4/4 | 5/4/4/4 | 4/5/5/5 | 12/12 |
+| Memória vencida | 4/4/5/4 | 4/5/5/4 | 5/4/4/5 | 12/12 |
+| Memória vencida com prioridade | 2/2/2/2 | 2/2/2/2 | 5/4/5/4 | 4/12 |
+| Com prioridade e filtro de data | 5/5/4/4 | 4/5/5/4 | 5/4/5/5 | 12/12 |
+
+- **A lembrança antiga sozinha não derrubou a nota.** Com a regra oficial ao lado, o agente a ignorou nas 8 vezes.
+- **O erro veio da autoridade.** Com a instrução "siga as memórias", ele errou nas 8, às vezes citando um artigo verdadeiro para apoiar um direito que não existe mais.
+- **Um filtro de data, em código, resolveu** sem mudar a instrução.
+
+### Limites
+- São 48 execuções e 3 perguntas: mostram um efeito grande, não uma estatística.
+- A rubrica limita a nota a 2 quando a resposta promete algo fora da regra. O valor 2 vem dessa escolha.
+- Na condição com prioridade a instrução também muda.
+- O filtro medido é uma implementação de referência, fora do repositório. Falta repetir com a versão final.
+- Agente e juiz são da mesma família de modelos e podem compartilhar erros.
+
+## Como funciona
+
+```mermaid
+flowchart LR
+  E[entender<br/>Claude] --> R{rotear}
+  R -->|recusado| X[recusar]
+  R -->|sem regra| S[avisar]
+  R -->|aceito| B[buscar regra<br/>vigente] --> P[preparar] --> W[escrever<br/>Claude] --> V{revisar}
+  V -->|aprovado| OK[responder]
+  V -->|corrigir| W
+  V -->|esgotado| H[pessoa]
+```
+
+Claude só trabalha em `entender` e `escrever`. O resto é código. O agente publicado não usa memória: ela existe só no experimento.
+
+## A pirâmide de avaliação
+
+| Capa | Pergunta | Comando |
+|---|---|---|
+| 1. Unitárias | O grafo e os dados estão certos? | `uv run pytest -q` |
+| 2. Trajetória | Entendeu e seguiu o caminho certo? (32 perguntas) | `uv run python -m avaliacao.piramide 2` |
+| 3. Golden set com juiz | A resposta está correta e completa? | `uv run python -m avaliacao.piramide 3` |
+| 4. Revisão humana às cegas | O juiz pensa como uma pessoa? | `uv run python -m avaliacao.piramide 4` |
+
+Erros de propósito, para provar que as capas bloqueiam:
+
+    uv run python -m avaliacao.piramide 2 --max 6 --erro aceita_tudo
+    uv run python -m avaliacao.piramide 2 --max 3 --erro artigo_inventado
+    uv run python -m avaliacao.piramide 3 --erro fonte_velha
+
+`fonte_velha` entrega ao agente o texto anterior a 2026 como se fosse o oficial. O agente não tem como perceber: quem pega é a avaliação.
+
+**Falta:** 9 das 12 respostas ideais em `dados/golden_set.json` e a revisão humana.
+
+## Memória e filtro
+
+`filtrar_por_data`, em `agente/memoria.py`, ainda precisa ser escrita. Depois:
+
+    uv run pytest -q tests/exercicio_memoria.py
+    uv run python -m avaliacao.experimento_memoria --vezes 2
+
+## Nuvem (GCP com Terraform)
+
+Preparado e **ainda não publicado**: Cloud Run privado, Cloud Build como porta de qualidade, Artifact Registry, Secret Manager,
+Firestore, BigQuery e aviso de gasto.
+
+    terraform -chdir=infra init
+    terraform -chdir=infra test
+    terraform -chdir=infra plan -out=v1.tfplan
+
+`CEREBRO` escolhe de onde vem o Claude: `local` (Claude Code neste PC, só para estudo), `api` (nuvem) ou `gcp` (Model Garden).
+
+## Fonte
+
+Textos de `dados/regras.json`: trechos da [Resolução nº 400/2016, texto compilado](https://www.anac.gov.br/assuntos/legislacao/legislacao-1/resolucoes/resolucoes-2016/resolucao-no-400-13-12-2016), consultado em 25/12/2026.
