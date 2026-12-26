@@ -20,22 +20,24 @@ class ClienteFalso:
         from anthropic.types import Message
         self.pedidos.append(pedido)
         texto = self.respostas.pop(0)
-        ferramentas = pedido.get("tools") or []
-        bloco = ({"type": "tool_use", "id": "t1", "name": ferramentas[0]["name"], "input": texto if isinstance(texto, dict) else json.loads(texto)}
-                 if ferramentas else {"type": "text", "text": texto})
+        texto = texto if isinstance(texto, str) else json.dumps(texto)
+        bloco = {"type": "text", "text": texto}
         return Message.model_validate({"id": "m", "type": "message", "role": "assistant", "model": "x", "content": [bloco],
-                                       "stop_reason": "tool_use" if ferramentas else "end_turn", "stop_sequence": None,
+                                       "stop_reason": "end_turn", "stop_sequence": None,
                                        "usage": {"input_tokens": 10, "output_tokens": 5}})
 
 
 def test_grafo_inteiro_com_o_conector_da_api(monkeypatch):
-    from google.adk.models.anthropic_llm import AnthropicLlm
+    from agente.conector import ClaudeApi
     monkeypatch.setenv("CEREBRO", "api")
-    assert type(cerebro.cerebro_do_agente()) is AnthropicLlm
+    assert type(cerebro.cerebro_do_agente()) is ClaudeApi
     falso = ClienteFalso([intencao(), BOM])
-    monkeypatch.setattr(AnthropicLlm, "_anthropic_client", falso)
+    monkeypatch.setattr(ClaudeApi, "_anthropic_client", falso)
     r = asyncio.run(executar("Meu voo atrasou 1h30.", ""))
     assert r["caminho"] == CAMINHO_OK and len(falso.pedidos) == 2
+    # o modelo recusa ferramenta obrigatória: o esquema tem que ir como formato de saída
+    assert all("tools" not in p and "tool_choice" not in p for p in falso.pedidos)
+    assert all(p["output_config"]["format"]["schema"]["additionalProperties"] is False for p in falso.pedidos)
     assert {p["model"] for p in falso.pedidos} == {cerebro.MODELO_AGENTE}
 
 

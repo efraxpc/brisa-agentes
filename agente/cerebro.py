@@ -139,9 +139,9 @@ def cerebro_do_agente() -> BaseLlm:
         from google.adk.models.anthropic_llm import Claude  # conector oficial do ADK
         return Claude(model=MODELO_AGENTE)
     if modo() == "api":
-        from google.adk.models.anthropic_llm import AnthropicLlm
+        from .conector import ClaudeApi
         com_regra = os.getenv("ANTHROPIC_FEDERATION_RULE_ID")
-        return AnthropicLlm(model=MODELO_AGENTE, client=cliente_anthropic() if com_regra else None)
+        return ClaudeApi(model=MODELO_AGENTE, client=cliente_anthropic() if com_regra else None)
     return ClaudeLocal(model=MODELO_AGENTE)
 
 

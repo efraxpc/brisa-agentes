@@ -91,7 +91,7 @@ def test_filtro_decide_o_que_chega(monkeypatch):
 
 
 def test_so_dois_nos_usam_ia_e_e_claude(monkeypatch):
-    for modo, classe in (("local", "ClaudeLocal"), ("api", "AnthropicLlm"), ("gcp", "Claude")):
+    for modo, classe in (("local", "ClaudeLocal"), ("api", "ClaudeApi"), ("gcp", "Claude")):
         monkeypatch.setenv("CEREBRO", modo)
         nos = [n for n in agent.criar_agente().graph.nodes if isinstance(n, LlmAgent)]
         assert {n.name for n in nos} == {"entender", "escrever"}
