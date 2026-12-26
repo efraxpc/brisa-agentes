@@ -81,8 +81,8 @@ Erros de propósito, para provar que as capas bloqueiam:
 
 ## Nuvem (GCP com Terraform)
 
-Preparado e **ainda não publicado**: Cloud Run privado, Cloud Build como porta de qualidade, Artifact Registry, Secret Manager,
-Firestore, BigQuery e aviso de gasto.
+Infraestrutura criada com Terraform: Cloud Build como porta de qualidade, Artifact Registry, Secret Manager, Firestore, BigQuery e
+aviso de gasto. **Falta** a primeira imagem aprovada: só então nasce o Cloud Run, privado.
 
     terraform -chdir=infra init
     terraform -chdir=infra test

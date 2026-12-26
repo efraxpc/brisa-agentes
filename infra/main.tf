@@ -4,6 +4,7 @@ data "google_project" "atual" {
 
 resource "google_project_service" "apis" {
   for_each = toset(concat([
+    "iam.googleapis.com",                                        # cuentas de servicio
     "secretmanager.googleapis.com",                              # guarda la clave de Claude
     "firestore.googleapis.com",                                  # memoria de largo plazo
     "run.googleapis.com",                                        # ejecuta el agente
@@ -43,11 +44,13 @@ resource "google_billing_budget" "aviso" {
 resource "google_service_account" "agente" {
   account_id   = "passageiro-agente"
   display_name = "Ejecuta el agente"
+  depends_on   = [google_project_service.apis]
 }
 
 resource "google_service_account" "build" {
   account_id   = "passageiro-build"
   display_name = "Corre la pirámide y publica la imagen"
+  depends_on   = [google_project_service.apis]
 }
 
 resource "google_project_iam_member" "agente" {
