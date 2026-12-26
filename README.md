@@ -82,7 +82,7 @@ Erros de propósito, para provar que as capas bloqueiam:
 ## Nuvem (GCP com Terraform)
 
 Infraestrutura criada com Terraform: Cloud Build como porta de qualidade, Artifact Registry, Firestore, BigQuery e
-aviso de gasto. Nenhuma chave guardada: o Google confirma a identidade de cada conta e a Anthropic devolve um acesso de curta duração. **Falta** a primeira imagem aprovada: só então nasce o Cloud Run, privado.
+aviso de gasto. Nenhuma chave guardada: o Google confirma a identidade de cada conta e a Anthropic devolve um acesso de curta duração. O Cloud Run é privado e só recebe imagens que passaram pela pirâmide.
 
     terraform -chdir=infra init
     terraform -chdir=infra test
