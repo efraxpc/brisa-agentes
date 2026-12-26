@@ -1,0 +1,19 @@
+[server]
+address = "127.0.0.1"
+port = 8821
+headless = true
+[browser]
+gatherUsageStats = false
+[client]
+toolbarMode = "minimal"
+[theme]
+base = "light"
+primaryColor = "#0b57d0"
+backgroundColor = "#ffffff"
+secondaryBackgroundColor = "#f0f4f9"
+textColor = "#1f1f1f"
+font = "'Google Sans Flex', 'Google Sans', 'Segoe UI', sans-serif"
+baseRadius = "large"
+[theme.sidebar]
+backgroundColor = "#f0f4f9"
+secondaryBackgroundColor = "#dde3ea"

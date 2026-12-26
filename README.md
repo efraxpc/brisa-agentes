@@ -94,6 +94,13 @@ aviso de gasto. Nenhuma chave guardada: o Google confirma a identidade de cada c
 
 `CEREBRO` escolhe de onde vem o Claude: `local` (Claude Code neste PC, só para estudo), `api` (nuvem, sem chave) ou `gcp` (Model Garden).
 
+## Tela local
+
+    uv run --group tela streamlit run tela/app.py
+
+No Windows, `abrir_tela.bat` faz o mesmo. A tela roda só neste computador e consulta o agente privado com a sua conta do gcloud.
+Mostra a resposta, os artigos, o caminho pelo grafo e o experimento da memória.
+
 ## Fonte
 
 Textos de `dados/regras.json`: trechos da [Resolução nº 400/2016, texto compilado](https://www.anac.gov.br/assuntos/legislacao/legislacao-1/resolucoes/resolucoes-2016/resolucao-no-400-13-12-2016), consultado em 25/12/2026.
