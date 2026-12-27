@@ -44,10 +44,14 @@ def post(url: str, token: str, dados: dict):
         raise ErroAgente(f"Sem conexão com o agente: {e}") from e
 
 
-def consultar(url: str, token: str, pergunta: str) -> dict:
-    """Resposta final, passos do grafo e tokens de uma pergunta."""
+def abrir_sessao(url: str, token: str) -> str:
+    return post(f"{url}/apps/agente/users/teste/sessions", token, {})["id"]
+
+
+def consultar(url: str, token: str, pergunta: str, sessao: str = "") -> dict:
+    """Resposta final, passos do grafo e tokens de uma pergunta. Com sessao, continua a mesma conversa."""
     inicio = time.time()
-    sessao = post(f"{url}/apps/agente/users/teste/sessions", token, {})["id"]
+    sessao = sessao or abrir_sessao(url, token)
     eventos = post(f"{url}/run", token, {"app_name": "agente", "user_id": "teste", "session_id": sessao,
                                          "new_message": {"role": "user", "parts": [{"text": pergunta}]}})
     passos = [e["nodeInfo"]["path"].split("/")[-1].split("@")[0] for e in eventos if e.get("output") is not None and e.get("nodeInfo")]

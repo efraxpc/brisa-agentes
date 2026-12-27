@@ -25,3 +25,8 @@ output "substituicoes" {
     "_ESPACO=${var.claude.espaco}",
   ])
 }
+
+output "agent_runtime" {
+  description = "Nombre completo del agente en Agent Runtime; vacío si la comparación está apagada"
+  value       = try(google_vertex_ai_reasoning_engine.agente[0].id, "")
+}

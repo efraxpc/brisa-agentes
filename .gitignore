@@ -8,3 +8,4 @@ resultados/
 *.tfstate*
 *.tfvars
 *.tfplan
+.agentes_local/
