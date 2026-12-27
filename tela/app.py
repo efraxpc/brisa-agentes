@@ -1,7 +1,8 @@
-"""Tela local do agente publicado no Cloud Run. Usa a sua conta do gcloud: o agente continua privado.
+"""Tela do agente publicado no Cloud Run. O agente continua privado: neste PC ela usa a sua conta do gcloud; na nuvem, a conta da tela.
   uv run --group tela streamlit run tela/app.py"""
 import html
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -12,6 +13,7 @@ import streamlit as st
 RAIZ = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RAIZ))
 from gcp import perguntar as nuvem  # noqa: E402
+from tela import acesso  # noqa: E402
 
 EXEMPLOS = {"Atraso de 1h30": "Meu voo atrasou 1 hora e meia. O que a empresa me deve?",
             "Atraso de 3 horas": "Meu voo atrasou 3 horas. O que a empresa me deve?",
@@ -54,8 +56,26 @@ def ler(caminho: str):
 
 
 @st.cache_resource(ttl=3000, show_spinner=False)   # o acesso do Google dura 1 hora
-def conexao():
+def conexao_local():
     return nuvem.conectar()
+
+
+def conexao():
+    # na nuvem o acesso pode chegar já perto de vencer, e pedir outro é rápido: não se guarda
+    return nuvem.conectar() if os.getenv("AGENTE_URL") else conexao_local()
+
+
+@st.cache_resource
+def limite():
+    return acesso.Limite(int(os.getenv("LIMITE_DIA", "0")))
+
+
+# Uma aba aberta mantém o Cloud Run ligado e cobrando. Sem uso por um tempo, a página se desconecta.
+# \\x3c no lugar do sinal de menor: o Streamlit descarta um script que contenha HTML
+PAUSA = """<script>(() => { const M = __MIN__ * 60000; let t; const parar = () => { const u = location.origin;
+  location.replace(URL.createObjectURL(new Blob([`\\x3c!doctype html>\\x3cmeta charset="utf-8">\\x3cmeta name="viewport" content="width=device-width">\\x3ctitle>Em pausa\\x3c/title>\\x3cbody style="font:20px system-ui;text-align:center;padding:20vh 16px">\\x3cp>A tela ficou sem uso e foi pausada.\\x3c/p>\\x3cp>\\x3ca href="${u}">Voltar\\x3c/a>\\x3c/p>`], {type: "text/html"}))); };
+  const zerar = () => { clearTimeout(t); t = setTimeout(parar, M); }; if (window.pausaLigada) return; window.pausaLigada = true;
+  ["pointerdown", "keydown", "scroll", "touchstart"].forEach(e => addEventListener(e, zerar, {capture: true, passive: true})); zerar(); })();</script>"""
 
 
 def desenho(passos: list[str]) -> str:
@@ -99,11 +119,14 @@ def mostrar_resposta(r: dict):
 
 
 def consultar(texto: str):
+    if not limite().usar(st.session_state.pessoa):
+        st.session_state.erro = "Você chegou ao limite de perguntas de hoje. Volte amanhã."
+        st.rerun()
     try:
         with st.spinner("Consultando a regra vigente..."):
-            st.session_state.conversa.append((texto, nuvem.consultar(*conexao(), texto)))
+            st.session_state.conversa.append((texto, nuvem.consultar(*conexao(), texto, usuario=acesso.codigo(st.session_state.pessoa))))
     except nuvem.ErroAgente as e:
-        conexao.clear()
+        conexao_local.clear()
         st.session_state.erro = f"Não consegui consultar o agente. {e}"
     st.rerun()
 
@@ -163,6 +186,14 @@ def ir(pagina: str):
 
 st.set_page_config(page_title="Direitos do passageiro", page_icon=":material/flight:", layout="wide")
 st.html(ESTILO)
+if "pessoa" not in st.session_state:
+    try:
+        st.session_state.pessoa = acesso.pessoa(st.context.headers)
+    except acesso.SemAcesso as e:
+        st.error(str(e))
+        st.stop()
+if minutos := int(os.getenv("PAUSA_MIN", "0")):
+    st.html(PAUSA.replace("__MIN__", str(minutos)), unsafe_allow_javascript=True)
 st.session_state.setdefault("conversa", [])
 st.session_state.setdefault("pagina", "perguntar")
 with st.sidebar:

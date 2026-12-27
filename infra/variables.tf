@@ -46,3 +46,25 @@ variable "imagem" {
   type        = string
   default     = ""
 }
+
+variable "imagem_tela" {
+  description = "Imagen de la pantalla. Vacía = la pantalla en línea no se crea"
+  type        = string
+  default     = ""
+}
+
+variable "pessoas" {
+  description = "Cuentas de Google que pueden abrir la pantalla"
+  type        = list(string)
+  default     = []
+}
+
+variable "perguntas_por_dia" {
+  description = "Límite por persona. Protege los créditos de Claude"
+  type        = number
+  default     = 30
+  validation {
+    condition     = var.perguntas_por_dia > 0
+    error_message = "Debe haber un límite."
+  }
+}

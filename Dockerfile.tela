@@ -1,0 +1,13 @@
+FROM ghcr.io/astral-sh/uv:python3.12-bookworm-slim
+WORKDIR /app
+ENV UV_COMPILE_BYTECODE=1 PATH="/app/.venv/bin:$PATH" STREAMLIT_SERVER_ADDRESS=0.0.0.0 STREAMLIT_SERVER_PORT=8080
+COPY pyproject.toml uv.lock ./
+RUN uv sync --frozen --only-group tela
+COPY .streamlit ./.streamlit
+COPY gcp/perguntar.py ./gcp/perguntar.py
+COPY dados/regras.json dados/regras_antigas.json dados/golden_set.json ./dados/
+COPY docs/experimento_memoria_resultados.json ./docs/
+COPY tela ./tela
+RUN useradd --create-home app
+USER app
+CMD ["streamlit", "run", "tela/app.py"]

@@ -16,5 +16,8 @@ package = false
 
 [dependency-groups]
 tela = [
+    "cryptography>=44",
+    "google-auth>=2.40",
+    "requests>=2.32",
     "streamlit>=1.50",
 ]

@@ -1,7 +1,8 @@
-"""Pergunta ao agente publicado no Cloud Run, com a sua conta do gcloud.
+"""Pergunta ao agente publicado no Cloud Run: neste PC, com a sua conta do gcloud; na nuvem, com a conta da tela.
   python3 gcp/perguntar.py "Meu voo atrasou 3 horas. Tenho direito a comida?"
   python3 gcp/perguntar.py            (modo conversa; Enter vazio sai)"""
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -27,7 +28,15 @@ def gcloud(*args: str) -> str:
 
 
 def conectar() -> tuple[str, str]:
-    """Endereço do agente e um acesso de 1 hora com a sua conta."""
+    """Endereço do agente e um acesso de até 1 hora."""
+    if url := os.getenv("AGENTE_URL"):   # na nuvem: documento assinado pelo Google, só para este endereço
+        from google.auth.exceptions import GoogleAuthError
+        from google.auth.transport.requests import Request
+        from google.oauth2 import id_token
+        try:
+            return url, id_token.fetch_id_token(Request(), url)
+        except GoogleAuthError as e:
+            raise ErroAgente(f"O Google não confirmou a identidade da tela: {type(e).__name__}") from e
     url = gcloud("run", "services", "describe", "passageiro-agente", "--region=southamerica-east1", "--format=value(status.url)")
     return url, gcloud("auth", "print-identity-token")
 
@@ -44,15 +53,15 @@ def post(url: str, token: str, dados: dict):
         raise ErroAgente(f"Sem conexão com o agente: {e}") from e
 
 
-def abrir_sessao(url: str, token: str) -> str:
-    return post(f"{url}/apps/agente/users/teste/sessions", token, {})["id"]
+def abrir_sessao(url: str, token: str, usuario: str = "teste") -> str:
+    return post(f"{url}/apps/agente/users/{usuario}/sessions", token, {})["id"]
 
 
-def consultar(url: str, token: str, pergunta: str, sessao: str = "") -> dict:
+def consultar(url: str, token: str, pergunta: str, sessao: str = "", usuario: str = "teste") -> dict:
     """Resposta final, passos do grafo e tokens de uma pergunta. Com sessao, continua a mesma conversa."""
     inicio = time.time()
-    sessao = sessao or abrir_sessao(url, token)
-    eventos = post(f"{url}/run", token, {"app_name": "agente", "user_id": "teste", "session_id": sessao,
+    sessao = sessao or abrir_sessao(url, token, usuario)
+    eventos = post(f"{url}/run", token, {"app_name": "agente", "user_id": usuario, "session_id": sessao,
                                          "new_message": {"role": "user", "parts": [{"text": pergunta}]}})
     passos = [e["nodeInfo"]["path"].split("/")[-1].split("@")[0] for e in eventos if e.get("output") is not None and e.get("nodeInfo")]
     textos = [p["text"] for e in eventos for p in (e.get("content") or {}).get("parts", []) if p.get("text")]

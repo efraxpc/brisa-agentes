@@ -13,7 +13,8 @@ BASE = {"status": "ok", "tema": "assistencia", "resposta": "Ainda não.", "direi
 
 
 def abrir(monkeypatch, resposta):
-    def consultar(url, token, pergunta):
+    def consultar(url, token, pergunta, usuario):
+        assert usuario == "teste"
         if isinstance(resposta, Exception):
             raise resposta
         return resposta

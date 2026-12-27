@@ -25,3 +25,7 @@ output "substituicoes" {
     "_ESPACO=${var.claude.espaco}",
   ])
 }
+
+output "url_tela" {
+  value = one(google_cloud_run_v2_service.tela[*].uri)
+}

@@ -101,6 +101,18 @@ aviso de gasto. Nenhuma chave guardada: o Google confirma a identidade de cada c
 No Windows, `abrir_tela.bat` faz o mesmo. A tela roda só neste computador e consulta o agente privado com a sua conta do gcloud.
 Mostra a resposta, os artigos, o caminho pelo grafo e o experimento da memória.
 
+## Tela em linha
+
+Um segundo Cloud Run, só para a tela. O IAP confirma a conta do Google e deixa entrar apenas a lista `pessoas`; a tela chama o agente com a própria
+conta de serviço; o agente continua privado. Limites: uma instância, 30 perguntas por pessoa e por dia, e pausa depois de 15 minutos sem uso.
+
+    gcloud builds submit --config=cloudbuild.tela.yaml --service-account=$(terraform -chdir=infra output -raw conta_build) \
+      --gcs-source-staging-dir=gs://$(terraform -chdir=infra output -raw bucket_fontes)/source \
+      --substitutions=_REPOSITORIO=$(terraform -chdir=infra output -raw repositorio),_COMMIT=$(git rev-parse --short HEAD)
+
+Depois, `imagem_tela` e `pessoas` em `infra/terraform.tfvars`, `plan` e `apply`. Em um projeto sem organização, a primeira ativação do IAP
+(tela de consentimento e cliente OAuth) é feita no console do Google Cloud.
+
 ## Fonte
 
 Textos de `dados/regras.json`: trechos da [Resolução nº 400/2016, texto compilado](https://www.anac.gov.br/assuntos/legislacao/legislacao-1/resolucoes/resolucoes-2016/resolucao-no-400-13-12-2016), consultado em 25/12/2026.

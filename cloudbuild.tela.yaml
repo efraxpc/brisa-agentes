@@ -1,0 +1,12 @@
+# Imagen de la pantalla: primero sus pruebas; si fallan, no se publica. No usa a Claude.
+steps:
+  - id: pruebas
+    name: ghcr.io/astral-sh/uv:python3.12-bookworm-slim
+    args: ["uv", "run", "--frozen", "--group", "tela", "pytest", "-q", "tests/test_tela.py", "tests/test_acesso.py"]
+  - id: imagen
+    name: gcr.io/cloud-builders/docker
+    args: ["build", "-f", "Dockerfile.tela", "-t", "$_REPOSITORIO/tela:$_COMMIT", "."]
+images: ["$_REPOSITORIO/tela:$_COMMIT"]
+options:
+  logging: CLOUD_LOGGING_ONLY
+timeout: 900s

@@ -1,5 +1,6 @@
 # Corre sin cuenta de GCP: `terraform test` usa un proveedor simulado.
 mock_provider "google" {}
+mock_provider "google-beta" {}
 
 variables {
   projeto           = "projeto-ficticio"
@@ -79,5 +80,42 @@ run "bucket_privado" {
   assert {
     condition     = google_storage_bucket.fontes.public_access_prevention == "enforced"
     error_message = "El bucket no puede ser público"
+  }
+}
+
+run "sin_imagen_no_hay_pantalla" {
+  command = plan
+  variables {
+    imagem      = "exemplo/agente:1"
+    imagem_tela = ""
+  }
+  assert {
+    condition     = length(google_cloud_run_v2_service.tela) == 0 && length(google_service_account.tela) == 0
+    error_message = "La pantalla no debe existir sin imagen"
+  }
+}
+
+run "pantalla_protegida_y_barata" {
+  command = plan
+  variables {
+    imagem      = "exemplo/agente:1"
+    imagem_tela = "exemplo/tela:1"
+    pessoas     = ["eu@exemplo.com"]
+  }
+  assert {
+    condition     = google_cloud_run_v2_service.tela[0].iap_enabled
+    error_message = "La pantalla siempre va detrás de IAP"
+  }
+  assert {
+    condition     = google_cloud_run_v2_service.tela[0].template[0].scaling[0].min_instance_count == 0 && google_cloud_run_v2_service.tela[0].template[0].scaling[0].max_instance_count == 1
+    error_message = "De 0 a 1 instancia"
+  }
+  assert {
+    condition     = google_iap_web_cloud_run_service_iam_binding.pessoas[0].members == toset(["user:eu@exemplo.com"])
+    error_message = "Solo entra la lista"
+  }
+  assert {
+    condition     = google_cloud_run_v2_service_iam_member.tela_chama_agente[0].name == "passageiro-agente" && google_cloud_run_v2_service_iam_member.tela_chama_agente[0].role == "roles/run.invoker"
+    error_message = "La pantalla solo puede llamar al agente"
   }
 }
