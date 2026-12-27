@@ -21,6 +21,8 @@ from .juiz import julgar
 NOTA_MINIMA = 4
 JUNTOS = 4      # igual ao limite por instância dos dois lugares
 RAJADA = 12     # três vezes o limite: mostra o que acontece quando não cabe
+# O outro projeto, separado: lá só existe o Agent Runtime
+ESTADO_RUNTIME = RAIZ.parent / "passageiro-agent-runtime/terraform.tfstate"
 PRECO = (2.0, 10.0)   # US$ por milhão de tokens do Claude Sonnet 5.5: entrada, saída
 
 
@@ -29,7 +31,9 @@ def destino(alvo: str) -> tuple[str, str]:
         return os.getenv("URL_LOCAL", "http://127.0.0.1:8899"), "local"
     if alvo == "cloud_run":
         return conectar()
-    nome = json.loads((RAIZ / "infra/terraform.tfstate").read_text(encoding="utf-8"))["outputs"]["agent_runtime"]["value"]
+    if not ESTADO_RUNTIME.exists():
+        raise ErroAgente("O projeto do Agent Runtime ainda não foi criado.")
+    nome = json.loads(ESTADO_RUNTIME.read_text(encoding="utf-8"))["outputs"]["agent_runtime"]["value"]
     if not nome:
         raise ErroAgente("O Agent Runtime ainda não foi criado.")
     regiao = nome.split("/")[3]

@@ -81,33 +81,3 @@ run "bucket_privado" {
     error_message = "El bucket no puede ser público"
   }
 }
-
-run "sin_comparar_no_hay_agent_runtime" {
-  command = plan
-  variables {
-    imagem = "exemplo/agente:1"
-  }
-  assert {
-    condition     = length(google_vertex_ai_reasoning_engine.agente) == 0
-    error_message = "Agent Runtime solo existe durante la comparación"
-  }
-}
-
-run "la_comparacion_es_justa" {
-  command = plan
-  variables {
-    imagem   = "exemplo/agente:1"
-    comparar = true
-  }
-  assert {
-    condition = (
-      google_vertex_ai_reasoning_engine.agente[0].spec[0].container_spec[0].image_uri == google_cloud_run_v2_service.agente[0].template[0].containers[0].image
-      && google_vertex_ai_reasoning_engine.agente[0].spec[0].deployment_spec[0].min_instances == 0
-      && google_vertex_ai_reasoning_engine.agente[0].spec[0].deployment_spec[0].max_instances == google_cloud_run_v2_service.agente[0].template[0].scaling[0].max_instance_count
-      && google_vertex_ai_reasoning_engine.agente[0].spec[0].deployment_spec[0].container_concurrency == google_cloud_run_v2_service.agente[0].template[0].max_instance_request_concurrency
-      && google_vertex_ai_reasoning_engine.agente[0].spec[0].deployment_spec[0].resource_limits["cpu"] == google_cloud_run_v2_service.agente[0].template[0].containers[0].resources[0].limits["cpu"]
-      && google_vertex_ai_reasoning_engine.agente[0].spec[0].deployment_spec[0].resource_limits["memory"] == google_cloud_run_v2_service.agente[0].template[0].containers[0].resources[0].limits["memory"]
-    )
-    error_message = "Los dos lugares deben tener la misma imagen y los mismos límites"
-  }
-}

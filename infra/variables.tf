@@ -46,9 +46,3 @@ variable "imagem" {
   type        = string
   default     = ""
 }
-
-variable "comparar" {
-  description = "true = crea también el agente en Agent Runtime para la comparación. false = lo borra"
-  type        = bool
-  default     = false
-}

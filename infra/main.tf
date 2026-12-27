@@ -4,15 +4,15 @@ data "google_project" "atual" {
 
 resource "google_project_service" "apis" {
   for_each = toset(concat([
-    "iam.googleapis.com",                                                        # cuentas de servicio
-    "iamcredentials.googleapis.com",                                             # Cloud Build demuestra a Claude quién es
-    "firestore.googleapis.com",                                                  # memoria de largo plazo
-    "run.googleapis.com",                                                        # ejecuta el agente
-    "cloudbuild.googleapis.com",                                                 # corre la pirámide antes de publicar
-    "artifactregistry.googleapis.com",                                           # guarda la imagen
-    "bigquery.googleapis.com",                                                   # histórico de notas
-    "billingbudgets.googleapis.com",                                             # alerta de gasto
-  ], var.cerebro == "gcp" || var.comparar ? ["aiplatform.googleapis.com"] : [])) # Model Garden o Agent Runtime: se cobra aparte
+    "iam.googleapis.com",                                        # cuentas de servicio
+    "iamcredentials.googleapis.com",                             # Cloud Build demuestra a Claude quién es
+    "firestore.googleapis.com",                                  # memoria de largo plazo
+    "run.googleapis.com",                                        # ejecuta el agente
+    "cloudbuild.googleapis.com",                                 # corre la pirámide antes de publicar
+    "artifactregistry.googleapis.com",                           # guarda la imagen
+    "bigquery.googleapis.com",                                   # histórico de notas
+    "billingbudgets.googleapis.com",                             # alerta de gasto
+  ], var.cerebro == "gcp" ? ["aiplatform.googleapis.com"] : [])) # Claude en Model Garden: se cobra aparte
   service            = each.value
   disable_on_destroy = false
 }
