@@ -211,8 +211,8 @@ resource "google_cloud_run_v2_service" "agente" {
       dynamic "env" {
         for_each = var.rastrear ? {
           OTEL_SERVICE_NAME                                  = "passageiro-agente"
-          OTEL_RESOURCE_ATTRIBUTES                           = "service.instance.id=unica" # Google rechaza las métricas sin esto; hay como máximo una instancia
-          ADK_CAPTURE_MESSAGE_CONTENT_IN_SPANS               = "false"                     # el formato antiguo de ADK guarda el texto
+          OTEL_RESOURCE_ATTRIBUTES                           = "service.instance.id=unica,cloud.region=${var.regiao}" # Google rechaza las métricas sin esto; hay como máximo una instancia
+          ADK_CAPTURE_MESSAGE_CONTENT_IN_SPANS               = "false"                                                # el formato antiguo de ADK guarda el texto
           OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT = "NO_CONTENT"
           OTEL_TRACES_SAMPLER                                = "always_on" # Cloud Run marca casi todos los pedidos como "no rastrear"
           OTEL_BSP_SCHEDULE_DELAY                            = "500"       # entre pedidos Cloud Run quita la CPU: conviene enviar pronto
