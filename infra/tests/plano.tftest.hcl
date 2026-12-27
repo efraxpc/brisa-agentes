@@ -119,3 +119,31 @@ run "pantalla_protegida_y_barata" {
     error_message = "La pantalla solo puede llamar al agente"
   }
 }
+
+run "trazas_sin_el_texto_de_la_persona" {
+  command = plan
+  variables {
+    imagem   = "exemplo/agente:1"
+    rastrear = true
+  }
+  assert {
+    condition     = contains(google_cloud_run_v2_service.agente[0].template[0].containers[0].args, "--otel_to_cloud")
+    error_message = "Falta la opción que envía las trazas"
+  }
+  assert {
+    condition     = one([for e in google_cloud_run_v2_service.agente[0].template[0].containers[0].env : e.value if e.name == "ADK_CAPTURE_MESSAGE_CONTENT_IN_SPANS"]) == "false"
+    error_message = "Las trazas no deben guardar preguntas ni respuestas"
+  }
+}
+
+run "sin_trazas_no_hay_permisos_de_mas" {
+  command = plan
+  variables {
+    imagem   = "exemplo/agente:1"
+    rastrear = false
+  }
+  assert {
+    condition     = length(google_project_iam_member.rastros) == 0
+    error_message = "Sin trazas no hacen falta permisos"
+  }
+}

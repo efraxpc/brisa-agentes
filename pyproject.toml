@@ -6,6 +6,7 @@ dependencies = [
     "anthropic[vertex]>=2.25.0",
     "google-adk[eval]>=2.17.1",
     "google-cloud-firestore>=2.20",
+    "opentelemetry-exporter-otlp-proto-http>=1.36",
     "pytest>=9.2.0",
     "pytest-asyncio>=1.5.0",
     "python-dotenv>=1.2.4",

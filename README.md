@@ -113,6 +113,12 @@ conta de serviço; o agente continua privado. Limites: uma instância, 30 pergun
 Depois, `imagem_tela` e `pessoas` em `infra/terraform.tfvars`, `plan` e `apply`. Em um projeto sem organização, a primeira ativação do IAP
 (tela de consentimento e cliente OAuth) é feita no console do Google Cloud.
 
+## Rastros (Cloud Trace)
+
+`rastrear = true` em `infra/terraform.tfvars` faz o ADK enviar cada passo e a sua duração ao Cloud Trace (`--otel_to_cloud`). O texto das
+perguntas e respostas não é enviado. Entre pedidos o Cloud Run tira a CPU: o último trecho de um rastro pode chegar só no pedido seguinte
+ou quando a instância desliga.
+
 ## Fonte
 
 Textos de `dados/regras.json`: trechos da [Resolução nº 400/2016, texto compilado](https://www.anac.gov.br/assuntos/legislacao/legislacao-1/resolucoes/resolucoes-2016/resolucao-no-400-13-12-2016), consultado em 25/12/2026.

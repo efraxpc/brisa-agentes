@@ -4,15 +4,15 @@ data "google_project" "atual" {
 
 resource "google_project_service" "apis" {
   for_each = toset(concat([
-    "iam.googleapis.com",                                        # cuentas de servicio
-    "iamcredentials.googleapis.com",                             # Cloud Build demuestra a Claude quién es
-    "firestore.googleapis.com",                                  # memoria de largo plazo
-    "run.googleapis.com",                                        # ejecuta el agente
-    "cloudbuild.googleapis.com",                                 # corre la pirámide antes de publicar
-    "artifactregistry.googleapis.com",                           # guarda la imagen
-    "bigquery.googleapis.com",                                   # histórico de notas
-    "billingbudgets.googleapis.com",                             # alerta de gasto
-  ], var.cerebro == "gcp" ? ["aiplatform.googleapis.com"] : [])) # Claude en Model Garden: se cobra aparte
+    "iam.googleapis.com",                                                                                                                       # cuentas de servicio
+    "iamcredentials.googleapis.com",                                                                                                            # Cloud Build demuestra a Claude quién es
+    "firestore.googleapis.com",                                                                                                                 # memoria de largo plazo
+    "run.googleapis.com",                                                                                                                       # ejecuta el agente
+    "cloudbuild.googleapis.com",                                                                                                                # corre la pirámide antes de publicar
+    "artifactregistry.googleapis.com",                                                                                                          # guarda la imagen
+    "bigquery.googleapis.com",                                                                                                                  # histórico de notas
+    "billingbudgets.googleapis.com",                                                                                                            # alerta de gasto
+  ], var.rastrear ? ["telemetry.googleapis.com", "cloudtrace.googleapis.com"] : [], var.cerebro == "gcp" ? ["aiplatform.googleapis.com"] : [])) # Claude en Model Garden: se cobra aparte
   service            = each.value
   disable_on_destroy = false
 }
@@ -185,6 +185,9 @@ resource "google_cloud_run_v2_service" "agente" {
     }
     containers {
       image = var.imagem
+      # Con trazas se agrega --otel_to_cloud. Sin trazas manda el comando de la imagen.
+      command = var.rastrear ? ["adk"] : null
+      args    = var.rastrear ? ["api_server", "--host", "0.0.0.0", "--port", "8080", "--no_use_local_storage", "--otel_to_cloud", "/app/agentes"] : null
       ports {
         container_port = 8080
       }
@@ -205,6 +208,19 @@ resource "google_cloud_run_v2_service" "agente" {
           value = env.value
         }
       }
+      dynamic "env" {
+        for_each = var.rastrear ? {
+          OTEL_SERVICE_NAME                                  = "passageiro-agente"
+          ADK_CAPTURE_MESSAGE_CONTENT_IN_SPANS               = "false" # el formato antiguo de ADK guarda el texto
+          OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT = "NO_CONTENT"
+          OTEL_TRACES_SAMPLER                                = "always_on" # Cloud Run marca casi todos los pedidos como "no rastrear"
+          OTEL_BSP_SCHEDULE_DELAY                            = "500"       # entre pedidos Cloud Run quita la CPU: conviene enviar pronto
+        } : {}
+        content {
+          name  = env.key
+          value = env.value
+        }
+      }
       # Identificadores, no claves: solo sirven junto con la identidad de esta cuenta de servicio.
       dynamic "env" {
         for_each = var.cerebro == "api" ? {
@@ -220,5 +236,13 @@ resource "google_cloud_run_v2_service" "agente" {
       }
     }
   }
-  depends_on = [google_project_iam_member.agente, google_billing_budget.aviso]
+  depends_on = [google_project_iam_member.agente, google_project_iam_member.rastros, google_billing_budget.aviso]
+}
+
+# Solo escribir trazas, métricas y registros. No puede leerlos.
+resource "google_project_iam_member" "rastros" {
+  for_each = toset(var.rastrear ? ["roles/telemetry.writer", "roles/serviceusage.serviceUsageConsumer"] : [])
+  project  = var.projeto
+  role     = each.value
+  member   = google_service_account.agente.member
 }

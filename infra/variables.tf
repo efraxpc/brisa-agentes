@@ -68,3 +68,9 @@ variable "perguntas_por_dia" {
     error_message = "Debe haber un límite."
   }
 }
+
+variable "rastrear" {
+  description = "Envía a Cloud Trace cuánto demora cada paso. La imagen debe traer el paquete que envía"
+  type        = bool
+  default     = false
+}
