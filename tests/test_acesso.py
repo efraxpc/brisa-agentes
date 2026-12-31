@@ -66,3 +66,13 @@ def test_na_nuvem_usa_a_conta_da_tela(monkeypatch):
     monkeypatch.setattr(id_token, "fetch_id_token", lambda req, aud: f"doc para {aud}")
     monkeypatch.setattr(nuvem, "gcloud", lambda *a: pytest.fail("não há gcloud na nuvem"))
     assert nuvem.conectar() == ("https://agente.exemplo", "doc para https://agente.exemplo")
+
+
+@pytest.mark.parametrize("regiao", ["us-east1", "us-central1"])
+def test_neste_pc_a_regiao_sai_da_variavel(monkeypatch, regiao):
+    pedidos = []
+    monkeypatch.delenv("AGENTE_URL", raising=False)
+    monkeypatch.setenv("REGIAO", regiao)
+    monkeypatch.setattr(nuvem, "gcloud", lambda *a: pedidos.append(a) or "x")
+    nuvem.conectar()
+    assert f"--region={regiao}" in pedidos[0]

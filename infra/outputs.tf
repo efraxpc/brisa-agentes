@@ -11,7 +11,7 @@ output "bucket_fontes" {
 }
 
 output "url_agente" {
-  value = one(google_cloud_run_v2_service.agente[*].uri)
+  value = { for regiao, s in google_cloud_run_v2_service.agente : regiao => s.uri }
 }
 
 output "substituicoes" {
@@ -27,5 +27,5 @@ output "substituicoes" {
 }
 
 output "url_tela" {
-  value = one(google_cloud_run_v2_service.tela[*].uri)
+  value = { for regiao, s in google_cloud_run_v2_service.tela : regiao => s.uri }
 }

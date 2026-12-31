@@ -10,6 +10,8 @@ import time
 import urllib.error
 import urllib.request
 
+REGIAO = "southamerica-east1"   # onde o agente está publicado; a variável REGIAO troca sem mexer no código
+
 
 class ErroAgente(RuntimeError):
     """O agente publicado não pôde ser consultado."""
@@ -37,7 +39,7 @@ def conectar() -> tuple[str, str]:
             return url, id_token.fetch_id_token(Request(), url)
         except GoogleAuthError as e:
             raise ErroAgente(f"O Google não confirmou a identidade da tela: {type(e).__name__}") from e
-    url = gcloud("run", "services", "describe", "passageiro-agente", "--region=southamerica-east1", "--format=value(status.url)")
+    url = gcloud("run", "services", "describe", "passageiro-agente", f"--region={os.getenv('REGIAO', REGIAO)}", "--format=value(status.url)")
     return url, gcloud("auth", "print-identity-token")
 
 

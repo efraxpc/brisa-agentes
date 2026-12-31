@@ -4,7 +4,7 @@ variable "projeto" {
 }
 
 variable "regiao" {
-  description = "Región de Cloud Run, bucket y BigQuery"
+  description = "Región de la base: Firestore, BigQuery, bucket y repositorio de imágenes"
   type        = string
   default     = "southamerica-east1"
 }
@@ -41,16 +41,13 @@ variable "claude" {
   })
 }
 
-variable "imagem" {
-  description = "Imagen del agente. Vacía = Cloud Run no se crea"
-  type        = string
-  default     = ""
-}
-
-variable "imagem_tela" {
-  description = "Imagen de la pantalla. Vacía = la pantalla en línea no se crea"
-  type        = string
-  default     = ""
+variable "servicos" {
+  description = "Regiones donde corren el agente y la pantalla, con la imagen de cada uno. Vacía = Cloud Run no se crea. Sin tela = esa región no tiene pantalla"
+  type = map(object({
+    agente = string
+    tela   = optional(string, "")
+  }))
+  default = {}
 }
 
 variable "pessoas" {

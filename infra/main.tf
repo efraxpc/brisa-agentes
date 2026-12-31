@@ -171,9 +171,9 @@ resource "google_bigquery_dataset_iam_member" "build" {
 
 # --- El agente. Privado, y sin costo de cómputo cuando nadie lo usa ---
 resource "google_cloud_run_v2_service" "agente" {
-  count               = var.imagem == "" ? 0 : 1
+  for_each            = var.servicos
   name                = "passageiro-agente"
-  location            = var.regiao
+  location            = each.key
   deletion_protection = false
   template {
     service_account                  = google_service_account.agente.email
@@ -184,7 +184,7 @@ resource "google_cloud_run_v2_service" "agente" {
       max_instance_count = 1
     }
     containers {
-      image = var.imagem
+      image = each.value.agente
       # Con trazas se agrega --otel_to_cloud. Sin trazas manda el comando de la imagen.
       command = var.rastrear ? ["adk"] : null
       args    = var.rastrear ? ["api_server", "--host", "0.0.0.0", "--port", "8080", "--no_use_local_storage", "--otel_to_cloud", "/app/agentes"] : null
@@ -211,8 +211,8 @@ resource "google_cloud_run_v2_service" "agente" {
       dynamic "env" {
         for_each = var.rastrear ? {
           OTEL_SERVICE_NAME                                  = "passageiro-agente"
-          OTEL_RESOURCE_ATTRIBUTES                           = "service.instance.id=unica,cloud.region=${var.regiao}" # Google rechaza las métricas sin esto; hay como máximo una instancia
-          ADK_CAPTURE_MESSAGE_CONTENT_IN_SPANS               = "false"                                                # el formato antiguo de ADK guarda el texto
+          OTEL_RESOURCE_ATTRIBUTES                           = "service.instance.id=unica,cloud.region=${each.key}" # Google rechaza las métricas sin esto; hay como máximo una instancia
+          ADK_CAPTURE_MESSAGE_CONTENT_IN_SPANS               = "false"                                              # el formato antiguo de ADK guarda el texto
           OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT = "NO_CONTENT"
           OTEL_TRACES_SAMPLER                                = "always_on" # Cloud Run marca casi todos los pedidos como "no rastrear"
           OTEL_BSP_SCHEDULE_DELAY                            = "500"       # entre pedidos Cloud Run quita la CPU: conviene enviar pronto

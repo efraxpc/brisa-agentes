@@ -123,7 +123,7 @@ conta de serviço; o agente continua privado. Limites: uma instância, 30 pergun
       --gcs-source-staging-dir=gs://$(terraform -chdir=infra output -raw bucket_fontes)/source \
       --substitutions=_REPOSITORIO=$(terraform -chdir=infra output -raw repositorio),_COMMIT=$(git rev-parse --short HEAD)
 
-Depois, `imagem_tela` e `pessoas` em `infra/terraform.tfvars`, `plan` e `apply`. Em um projeto sem organização, a primeira ativação do IAP
+Depois, `servicos` (região e imagens) e `pessoas` em `infra/terraform.tfvars`, `plan` e `apply`. Em um projeto sem organização, a primeira ativação do IAP
 (tela de consentimento e cliente OAuth) é feita no console do Google Cloud.
 
 ## Rastros (Cloud Trace)

@@ -1,6 +1,7 @@
 # --- La pantalla: la única puerta para personas. IAP decide quién entra; el agente sigue privado ---
 locals {
-  com_tela  = var.imagem_tela != "" && var.imagem != "" ? 1 : 0
+  telas     = { for regiao, s in var.servicos : regiao => s if s.tela != "" } # las regiones que tienen pantalla
+  com_tela  = length(local.telas) > 0 ? 1 : 0
   nome_tela = "passageiro-tela"
 }
 
@@ -18,9 +19,9 @@ resource "google_service_account" "tela" {
 }
 
 resource "google_cloud_run_v2_service" "tela" {
-  count               = local.com_tela
+  for_each            = local.telas
   name                = local.nome_tela
-  location            = var.regiao
+  location            = each.key
   deletion_protection = false
   iap_enabled         = true
   template {
@@ -32,7 +33,7 @@ resource "google_cloud_run_v2_service" "tela" {
       max_instance_count = 1 # el límite de preguntas se cuenta en memoria: exige una sola instancia
     }
     containers {
-      image = var.imagem_tela
+      image = each.value.tela
       ports {
         container_port = 8080
       }
@@ -44,8 +45,8 @@ resource "google_cloud_run_v2_service" "tela" {
       }
       dynamic "env" {
         for_each = {
-          AGENTE_URL    = google_cloud_run_v2_service.agente[0].uri
-          IAP_AUDIENCIA = "/projects/${data.google_project.atual.number}/locations/${var.regiao}/services/${local.nome_tela}"
+          AGENTE_URL    = google_cloud_run_v2_service.agente[each.key].uri
+          IAP_AUDIENCIA = "/projects/${data.google_project.atual.number}/locations/${each.key}/services/${local.nome_tela}"
           LIMITE_DIA    = tostring(var.perguntas_por_dia)
           PAUSA_MIN     = "15"
         }
@@ -61,9 +62,9 @@ resource "google_cloud_run_v2_service" "tela" {
 
 # La pantalla puede llamar a este agente y a nada más.
 resource "google_cloud_run_v2_service_iam_member" "tela_chama_agente" {
-  count    = local.com_tela
-  name     = google_cloud_run_v2_service.agente[0].name
-  location = var.regiao
+  for_each = local.telas
+  name     = google_cloud_run_v2_service.agente[each.key].name
+  location = each.key
   role     = "roles/run.invoker"
   member   = google_service_account.tela[0].member
 }
@@ -77,17 +78,17 @@ resource "google_project_service_identity" "iap" {
 }
 
 resource "google_cloud_run_v2_service_iam_member" "iap_abre_tela" {
-  count    = local.com_tela
-  name     = google_cloud_run_v2_service.tela[0].name
-  location = var.regiao
+  for_each = local.telas
+  name     = google_cloud_run_v2_service.tela[each.key].name
+  location = each.key
   role     = "roles/run.invoker"
   member   = google_project_service_identity.iap[0].member
 }
 
 resource "google_iap_web_cloud_run_service_iam_binding" "pessoas" {
-  count                  = local.com_tela
-  location               = var.regiao
-  cloud_run_service_name = google_cloud_run_v2_service.tela[0].name
+  for_each               = local.telas
+  location               = each.key
+  cloud_run_service_name = google_cloud_run_v2_service.tela[each.key].name
   role                   = "roles/iap.httpsResourceAccessor"
   members                = [for e in var.pessoas : "user:${e}"]
 }

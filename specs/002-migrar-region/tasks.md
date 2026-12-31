@@ -4,11 +4,11 @@ Una a la vez. Las marcadas con 🔴 cambian la nube y necesitan el OK de Efrain.
 
 ## Preparar (la nube no cambia)
 - [ ] T1. Elegir la región. Si no es Iowa, escribir un ADR nuevo que reemplace al 002
-- [ ] T2. Correr los casos contra el agente actual y guardar respuestas y tiempos → criterios 4 y 5
-- [ ] T3. Guardar las 6 filas de BigQuery en un archivo y contarlas → criterio 3
-- [ ] T4. Guardar las dos imágenes y comprobar que son las publicadas → criterio 1
-- [ ] T5. Escribir una prueba para la región de `gcp/perguntar.py`, verla fallar y corregirlo → criterio 1
-- [ ] T6. Preparar Terraform para varias regiones y pasar sus pruebas → criterio 6
+- [x] T2. Correr los casos contra el agente actual y guardar respuestas y tiempos → criterios 4 y 5
+- [x] T3. Guardar las 6 filas de BigQuery en un archivo y contarlas → criterio 3
+- [x] T4. Guardar las dos imágenes y comprobar que son las publicadas → criterio 1
+- [x] T5. Escribir una prueba para la región de `gcp/perguntar.py`, verla fallar y corregirlo → criterio 1
+- [x] T6. Preparar Terraform para varias regiones y pasar sus pruebas → criterio 6
 
 ## Migrar
 - [ ] T7. 🔴 Paso A: reorganizar. Comprobar que São Paulo responde → criterio 6
@@ -25,3 +25,12 @@ Una a la vez. Las marcadas con 🔴 cambian la nube y necesitan el OK de Efrain.
 - [ ] T14. 🔴 Paso D: apagar São Paulo. Comprobar que la nueva responde → criterio 6
 - [ ] T15. Buscar restos en São Paulo → criterio 7
 - [ ] T16. Escribir "Lo aprendido", marcar la migración como hecha en el ADR y corregir "Hoy falta" en la constitución
+
+## Punto de partida (São Paulo, 31/12/2026)
+| Medida | Valor |
+|---|---|
+| Casos con respuesta ideal | 3 de 3 |
+| Casos complejos | 11 de 12. Falla C12, un límite ya conocido |
+| Nota media del juez | 4,57 en 14 respuestas |
+| Tiempo típico | 5,7 s |
+| Primera pregunta, con el agente apagado | 39,5 s |

@@ -17,7 +17,7 @@ variables {
 run "sin_imagen_no_hay_servicio" {
   command = plan
   variables {
-    imagem = "" # sin esto usaría la imagen real de terraform.tfvars
+    servicos = {} # sin esto usaría las imágenes reales de terraform.tfvars
   }
   assert {
     condition     = length(google_cloud_run_v2_service.agente) == 0
@@ -28,14 +28,14 @@ run "sin_imagen_no_hay_servicio" {
 run "con_imagen_es_barato" {
   command = plan
   variables {
-    imagem = "exemplo/agente:1"
+    servicos = { r1 = { agente = "exemplo/agente:1" } }
   }
   assert {
-    condition     = google_cloud_run_v2_service.agente[0].template[0].scaling[0].min_instance_count == 0
+    condition     = google_cloud_run_v2_service.agente["r1"].template[0].scaling[0].min_instance_count == 0
     error_message = "Debe apagarse cuando nadie lo usa"
   }
   assert {
-    condition     = google_cloud_run_v2_service.agente[0].template[0].scaling[0].max_instance_count == 1
+    condition     = google_cloud_run_v2_service.agente["r1"].template[0].scaling[0].max_instance_count == 1
     error_message = "Máximo una instancia"
   }
 }
@@ -43,14 +43,14 @@ run "con_imagen_es_barato" {
 run "claude_por_api_sin_vertex" {
   command = plan
   variables {
-    imagem = "exemplo/agente:1"
+    servicos = { r1 = { agente = "exemplo/agente:1" } }
   }
   assert {
     condition     = !contains(keys(google_project_service.apis), "aiplatform.googleapis.com") && length(google_project_iam_member.agente) == 0
     error_message = "Con la API de Anthropic no hace falta Vertex"
   }
   assert {
-    condition     = one([for e in google_cloud_run_v2_service.agente[0].template[0].containers[0].env : e.value if e.name == "ANTHROPIC_FEDERATION_RULE_ID"]) == "fdrl_agente"
+    condition     = one([for e in google_cloud_run_v2_service.agente["r1"].template[0].containers[0].env : e.value if e.name == "ANTHROPIC_FEDERATION_RULE_ID"]) == "fdrl_agente"
     error_message = "Cloud Run debe usar su propia regla, no la de Cloud Build"
   }
 }
@@ -58,11 +58,11 @@ run "claude_por_api_sin_vertex" {
 run "claude_en_gcp_no_usa_la_regla" {
   command = plan
   variables {
-    imagem  = "exemplo/agente:1"
+    servicos = { r1 = { agente = "exemplo/agente:1" } }
     cerebro = "gcp"
   }
   assert {
-    condition     = contains(keys(google_project_service.apis), "aiplatform.googleapis.com") && !contains([for e in google_cloud_run_v2_service.agente[0].template[0].containers[0].env : e.name], "ANTHROPIC_FEDERATION_RULE_ID")
+    condition     = contains(keys(google_project_service.apis), "aiplatform.googleapis.com") && !contains([for e in google_cloud_run_v2_service.agente["r1"].template[0].containers[0].env : e.name], "ANTHROPIC_FEDERATION_RULE_ID")
     error_message = "En modo gcp se usa Vertex y no la regla"
   }
 }
@@ -86,8 +86,7 @@ run "bucket_privado" {
 run "sin_imagen_no_hay_pantalla" {
   command = plan
   variables {
-    imagem      = "exemplo/agente:1"
-    imagem_tela = ""
+    servicos = { r1 = { agente = "exemplo/agente:1" } }
   }
   assert {
     condition     = length(google_cloud_run_v2_service.tela) == 0 && length(google_service_account.tela) == 0
@@ -98,24 +97,23 @@ run "sin_imagen_no_hay_pantalla" {
 run "pantalla_protegida_y_barata" {
   command = plan
   variables {
-    imagem      = "exemplo/agente:1"
-    imagem_tela = "exemplo/tela:1"
+    servicos = { r1 = { agente = "exemplo/agente:1", tela = "exemplo/tela:1" } }
     pessoas     = ["eu@exemplo.com"]
   }
   assert {
-    condition     = google_cloud_run_v2_service.tela[0].iap_enabled
+    condition     = google_cloud_run_v2_service.tela["r1"].iap_enabled
     error_message = "La pantalla siempre va detrás de IAP"
   }
   assert {
-    condition     = google_cloud_run_v2_service.tela[0].template[0].scaling[0].min_instance_count == 0 && google_cloud_run_v2_service.tela[0].template[0].scaling[0].max_instance_count == 1
+    condition     = google_cloud_run_v2_service.tela["r1"].template[0].scaling[0].min_instance_count == 0 && google_cloud_run_v2_service.tela["r1"].template[0].scaling[0].max_instance_count == 1
     error_message = "De 0 a 1 instancia"
   }
   assert {
-    condition     = google_iap_web_cloud_run_service_iam_binding.pessoas[0].members == toset(["user:eu@exemplo.com"])
+    condition     = google_iap_web_cloud_run_service_iam_binding.pessoas["r1"].members == toset(["user:eu@exemplo.com"])
     error_message = "Solo entra la lista"
   }
   assert {
-    condition     = google_cloud_run_v2_service_iam_member.tela_chama_agente[0].name == "passageiro-agente" && google_cloud_run_v2_service_iam_member.tela_chama_agente[0].role == "roles/run.invoker"
+    condition     = google_cloud_run_v2_service_iam_member.tela_chama_agente["r1"].name == "passageiro-agente" && google_cloud_run_v2_service_iam_member.tela_chama_agente["r1"].role == "roles/run.invoker"
     error_message = "La pantalla solo puede llamar al agente"
   }
 }
@@ -123,15 +121,15 @@ run "pantalla_protegida_y_barata" {
 run "trazas_sin_el_texto_de_la_persona" {
   command = plan
   variables {
-    imagem   = "exemplo/agente:1"
+    servicos = { r1 = { agente = "exemplo/agente:1" } }
     rastrear = true
   }
   assert {
-    condition     = contains(google_cloud_run_v2_service.agente[0].template[0].containers[0].args, "--otel_to_cloud")
+    condition     = contains(google_cloud_run_v2_service.agente["r1"].template[0].containers[0].args, "--otel_to_cloud")
     error_message = "Falta la opción que envía las trazas"
   }
   assert {
-    condition     = one([for e in google_cloud_run_v2_service.agente[0].template[0].containers[0].env : e.value if e.name == "ADK_CAPTURE_MESSAGE_CONTENT_IN_SPANS"]) == "false"
+    condition     = one([for e in google_cloud_run_v2_service.agente["r1"].template[0].containers[0].env : e.value if e.name == "ADK_CAPTURE_MESSAGE_CONTENT_IN_SPANS"]) == "false"
     error_message = "Las trazas no deben guardar preguntas ni respuestas"
   }
 }
@@ -139,11 +137,30 @@ run "trazas_sin_el_texto_de_la_persona" {
 run "sin_trazas_no_hay_permisos_de_mas" {
   command = plan
   variables {
-    imagem   = "exemplo/agente:1"
+    servicos = { r1 = { agente = "exemplo/agente:1" } }
     rastrear = false
   }
   assert {
     condition     = length(google_project_iam_member.rastros) == 0
     error_message = "Sin trazas no hacen falta permisos"
+  }
+}
+
+run "dos_regiones_a_la_vez" {
+  command = plan
+  variables {
+    servicos = {
+      vieja = { agente = "exemplo/agente:1", tela = "exemplo/tela:1" }
+      nueva = { agente = "exemplo/agente:1", tela = "exemplo/tela:1" }
+    }
+    pessoas = ["eu@exemplo.com"]
+  }
+  assert {
+    condition     = length(google_cloud_run_v2_service.agente) == 2 && length(google_cloud_run_v2_service.tela) == 2
+    error_message = "Durante la migración las dos regiones deben estar encendidas"
+  }
+  assert {
+    condition     = alltrue([for t in google_cloud_run_v2_service.tela : t.iap_enabled]) && alltrue([for p in google_iap_web_cloud_run_service_iam_binding.pessoas : p.members == toset(["user:eu@exemplo.com"])])
+    error_message = "Las dos pantallas llevan la misma protección"
   }
 }
