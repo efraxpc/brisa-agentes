@@ -10,7 +10,7 @@ Hoy hay un solo agente, en Cloud Run. Recibe una pregunta, responde y termina.
 
 El proyecto puede crecer con agentes distintos. Por ejemplo, uno que siga un reclamo durante días y tenga que recordar en qué va. Hay que saber dónde corre cada uno sin volver a discutirlo cada vez.
 
-**Restricciones:** todo en Terraform, sin claves guardadas, en São Paulo y con poco gasto.
+**Restricciones:** todo en Terraform, sin claves guardadas, en la región del ADR 002 y con poco gasto.
 
 ## Opciones
 
@@ -59,3 +59,4 @@ El agente de derechos **se queda en Cloud Run**.
 ## Relacionado
 
 - `constitution.md`, punto 3, regla 6
+- ADR 002, la región de la nube

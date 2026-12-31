@@ -3,7 +3,7 @@
 Reglas que valen para todo el proyecto. Cada spec, plan y tarea debe respetarlas.
 Si una spec contradice este documento, se corrige la spec o se cambia primero la constitución.
 
-Versión 0.5 · borrador · 31/12/2026
+Versión 0.6 · borrador · 31/12/2026
 
 ## 1. Misión
 Responder dudas de los pasajeros de Brisa Aérea con la regla vigente de la ANAC y las políticas de la empresa, citando la fuente, y avisar cuando no hay una respuesta segura.
@@ -34,6 +34,7 @@ Responder dudas de los pasajeros de Brisa Aérea con la regla vigente de la ANAC
 | Modelo en este PC | Claude, con la suscripción personal | Estudiar y evaluar sin pagar por cada llamada |
 | Modelo en la nube | Claude por la API, sin clave guardada | La suscripción personal no se usa dentro de una aplicación publicada |
 | Nube | Google Cloud, en proyectos personales | Separados de cualquier cliente o empleador |
+| Región | `us-central1` (Iowa), ver `docs/adr/002-region-de-la-nube.md` | Está entre las más baratas de Cloud Run |
 | Dónde corre cada agente | Cloud Run o Agent Runtime, según la regla 6 | No todos los agentes necesitan lo mismo |
 | Infraestructura | Toda en Terraform | Se puede revisar, repetir y borrar. Nada se crea a mano |
 | Interfaz | Streamlit | Una pantalla simple, escrita en Python |
@@ -52,7 +53,7 @@ Responder dudas de los pasajeros de Brisa Aérea con la regla vigente de la ANAC
    - Si los dos sirven, se comparan costo, tiempo y trabajo de mantenimiento antes de elegir.
 7. Un agente se separa en otro servicio solo si hay un motivo. Entre servicios, el estado de la sesión no se comparte: lo necesario viaja en el mensaje.
 
-**Hoy falta:** las imágenes de Cloud Run y Cloud Build todavía usan Python 3.12. Hay un solo agente, en Cloud Run; en Agent Runtime todavía no hay nada creado.
+**Hoy falta:** las imágenes de Cloud Run y Cloud Build todavía usan Python 3.12. Hay un solo agente, en Cloud Run; en Agent Runtime todavía no hay nada creado. Lo publicado sigue en São Paulo hasta hacer la migración.
 
 ## 4. Calidad: cuándo se puede publicar
 1. Pasan todas las pruebas de código.
@@ -87,3 +88,4 @@ Se anota qué cambió, por qué y la versión nueva. Después se revisa qué spe
 | 0.3 | 31/12/2026 | Se acepta P7: con dos fuentes, hay que saber cuál manda |
 | 0.4 | 31/12/2026 | Tecnologías: últimas versiones estables, toda la infraestructura en Terraform y Claude separado entre este PC y la nube |
 | 0.5 | 31/12/2026 | Los agentes pueden correr en Cloud Run o en Agent Runtime, con una regla para elegir |
+| 0.6 | 31/12/2026 | La región pasa de São Paulo a us-central1, por precio |
