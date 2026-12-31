@@ -1,50 +1,69 @@
-# Plan 002: mover la nube a us-central1
+# Plan 002: mover la nube a otra región
 
 ## Idea en una frase
-Guardar lo que importa, crear todo en la región nueva con Terraform en dos pasos y comprobar que responde igual.
+Encender el agente y la pantalla en la región nueva, probarlos con la vieja todavía encendida y apagar la vieja al final.
+
+## Medición de la demora
+Ida y vuelta desde São Paulo, el 31/12/2026. Mediana de 14 pedidos, repetida 3 veces. Es solo la red, sin el agente.
+
+| Región | Demora | Precio de Cloud Run |
+|---|---|---|
+| São Paulo | 8 ms | 1,4 veces el base, por pedido |
+| `us-east4` (Virginia) | 123 ms | base |
+| `us-east1` (Carolina del Sur) | 126 ms | base |
+| `us-central1` (Iowa) | 148 ms | base |
+
+Entre Iowa y Carolina del Sur hay unos 22 ms por viaje. Una persona casi no lo nota, porque el modelo tarda segundos.
 
 ## Lo que descubrimos al planear
-- Terraform borra 10 recursos y crea 10.
-- **No se pueden tener las dos regiones completas a la vez.** La base `(default)` de Firestore, el dataset `passageiro` y el bucket tienen un nombre único. Hay que borrar los de São Paulo para crear los nuevos.
-- El repositorio de imágenes también se borra. Sin una copia previa, no habría nada que publicar.
+- La primera versión de este plan apagaba todo antes de encender lo nuevo. No hacía falta: Cloud Run permite el mismo nombre en dos regiones.
+- La base de Firestore, el dataset y el bucket sí tienen nombre único. Se borran y se crean, pero el agente y la pantalla no los usan para responder.
+- El repositorio de imágenes también se reemplaza. Cloud Run guarda su propia copia de la imagen mientras la usa, así que la región vieja sigue funcionando.
+- El arreglo de métricas pendiente actualiza el agente actual. Va primero y aparte, para que no se cruce con el cambio de repositorio.
 - `gcp/perguntar.py` tiene São Paulo escrito a mano.
-- El servicio nuevo incluirá el arreglo de métricas que estaba pendiente.
+
+## Los cuatro pasos de Terraform
+| Paso | Qué hace | ¿Hay servicio? |
+|---|---|---|
+| A. Reorganizar | Permite varias regiones y aplica el arreglo de métricas. Cambia 1 recurso | Sí, en São Paulo |
+| B. Base | Mueve Firestore, BigQuery, bucket y repositorio. Reemplaza 5 | Sí, en São Paulo |
+| C. Encender la nueva | Crea agente, pantalla y permisos. Agrega 5, no borra nada | Sí, en las dos |
+| D. Apagar la vieja | Borra los 5 de São Paulo | Sí, en la nueva |
+
+Los pasos A, B y C se simularon con `terraform plan`, cada uno desde el estado de hoy. No se aplicó nada.
 
 ## Archivos que cambian
 | Archivo | Cambio | Criterio |
 |---|---|---|
-| `infra/variables.tf` | La región por defecto pasa a `us-central1` | 1, 6 |
-| `infra/terraform.tfvars` (no va a git) | Las direcciones de las dos imágenes | 1 |
-| `infra/terraform.tfvars.example` | La dirección de ejemplo | 1 |
+| `infra/main.tf`, `infra/tela.tf`, `infra/outputs.tf` | El agente y la pantalla se crean una vez por cada región de una lista | 1, 6 |
+| `infra/variables.tf` | Nueva variable `servicos`: región e imágenes. Cambia la región por defecto | 1, 7 |
+| `infra/tests/plano.tftest.hcl` | Las pruebas usan la lista de regiones | 6 |
+| `infra/terraform.tfvars` (no va a git) y su ejemplo | Regiones e imágenes | 1 |
 | `gcp/perguntar.py` | La región sale de una variable `REGIAO` | 1, 4 |
-
-## Los dos pasos de Terraform
-1. **Base:** región nueva y sin imágenes. Borra São Paulo y crea la base en Iowa. Aquí empieza el tiempo sin servicio.
-2. **Servicios:** con las imágenes ya copiadas. Crea el agente y la pantalla. Aquí termina.
-
-Son dos porque Cloud Run necesita la imagen, y la imagen necesita el repositorio nuevo.
 
 ## ¿Respeta la constitución?
 | Regla | ¿Cumple? | Cómo |
 |---|---|---|
 | Toda la infraestructura en Terraform | Sí | Los comandos sueltos solo copian datos e imágenes |
-| `apply` solo con el plan aprobado | Sí | Efrain aprueba dos veces, una por paso |
+| `apply` solo con el plan aprobado | Sí | Efrain aprueba cada paso |
 | No mezclar versiones con otros cambios | Sí | Misma imagen, mismo Python |
-| Todo agente es privado | Sí | Se conservan los permisos y la lista de personas |
+| Todo agente es privado | Sí | La región nueva lleva los mismos permisos y la misma lista |
 
 ## Alternativas descartadas
-- **Tener las dos regiones y cambiar al final:** exige otro proyecto u otros nombres. Es más seguro, pero es mucho trabajo para un solo usuario. En un sistema con clientes reales sería la opción correcta.
+- **Apagar y volver a encender:** menos cambios en Terraform, pero deja un rato sin servicio y volver atrás es lento.
+- **Otro proyecto de Google Cloud:** también evita el corte, pero obliga a repetir permisos, acceso y presupuesto.
 - **Construir las imágenes de nuevo:** gasta créditos de Claude y puede cambiar el resultado.
 
 ## Costo
-La copia y los servicios deberían costar centavos. Las evaluaciones de antes y después usan créditos de la API de Claude.
+Las dos regiones encendidas a la vez deberían costar centavos, porque quedan en cero cuando nadie pregunta. Las evaluaciones de antes y después usan créditos de la API de Claude.
 
 ## Riesgos
 | Riesgo | Qué hacemos |
 |---|---|
-| Un nombre borrado tarda unos minutos en quedar libre | Esperar y repetir el mismo paso |
-| La pantalla no deja entrar | Revisar la lista y el acceso de Google en la región nueva |
-| La copia de datos o imágenes quedó mal | No se borra nada hasta comprobarla |
+| Un nombre borrado tarda unos minutos en quedar libre | Esperar y repetir el paso B. El agente sigue respondiendo |
+| El permiso de la pantalla nueva tarda en activarse | No se apaga la vieja hasta entrar en la nueva |
+| Una copia quedó mal | No se borra nada hasta comprobarla |
 
 ## Cómo volver atrás
-Correr los mismos dos pasos con `southamerica-east1` y las copias guardadas. No es inmediato: también se borra y se crea otra vez.
+- **Antes del paso D:** seguir usando São Paulo y quitar la región nueva de la lista.
+- **Después del paso D:** agregar São Paulo otra vez a la lista, con las imágenes guardadas.
