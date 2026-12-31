@@ -1,0 +1,89 @@
+# Constitución: agente de derechos del pasajero
+
+Reglas que valen para todo el proyecto. Cada spec, plan y tarea debe respetarlas.
+Si una spec contradice este documento, se corrige la spec o se cambia primero la constitución.
+
+Versión 0.5 · borrador · 31/12/2026
+
+## 1. Misión
+Responder dudas de los pasajeros de Brisa Aérea con la regla vigente de la ANAC y las políticas de la empresa, citando la fuente, y avisar cuando no hay una respuesta segura.
+
+- **Para quién:** el pasajero de Brisa, directamente. Nadie revisa la respuesta antes, así que debe ser simple y prudente.
+- **Qué es:** información general. No es asesoría jurídica.
+- **Datos:** proyecto de estudio. Brisa Aérea es una aerolínea inventada y sus políticas también; no tiene relación con ninguna organización de nombre parecido. Ningún dato real de pasajeros, empresas o clientes.
+- **Hoy falta:** el agente solo conoce las reglas de la ANAC. Las políticas de Brisa necesitan su propia spec.
+
+## 2. Principios
+
+| # | Regla | Por qué | Cómo se comprueba |
+|---|---|---|---|
+| P1 | La regla oficial manda. Un recuerdo nunca la contradice. | En el experimento, darle prioridad a recuerdos vencidos produjo 8 errores en 8 respuestas. | `avaliacao/experimento_memoria.py` |
+| P2 | Cada derecho lleva su artículo, y el artículo sale de la regla recibida. | El pasajero puede verificarlo. | `problemas()` en `agente/agent.py` |
+| P3 | Sin regla, el agente lo dice. No completa con lo que cree saber. | Un derecho inventado hace más daño que un "no sé". | Ruta `sem_regra`, capa 2 |
+| P4 | Si falla dos veces, pasa a una persona. | Insistir gasta y no mejora. | `MAX_TENTATIVAS = 2`, `tests/test_grafo.py` |
+| P5 | El modelo entiende y escribe. El código decide rutas, fechas y permisos. | El código es previsible, gratis y se puede probar. | `test_so_dois_nos_usam_ia_e_e_claude` |
+| P6 | El agente informa. No compra, no cambia vuelos y no escribe peticiones. | Limita el daño de un error. | Ruta `recusado`, capa 2 |
+| P7 | La política de Brisa puede mejorar un derecho de la ANAC, nunca reducirlo. | La empresa no puede dar menos que la regla oficial. | Falta crear la prueba |
+
+## 3. Tecnologías
+
+| Parte | Elección | Por qué |
+|---|---|---|
+| Lenguaje | Python, última versión estable (hoy 3.15) | Mejoras y correcciones de seguridad |
+| Agente | Google ADK, última versión estable (hoy 2.17.1), con un grafo (`Workflow`) | El camino queda visible y se puede probar |
+| Modelo en este PC | Claude, con la suscripción personal | Estudiar y evaluar sin pagar por cada llamada |
+| Modelo en la nube | Claude por la API, sin clave guardada | La suscripción personal no se usa dentro de una aplicación publicada |
+| Nube | Google Cloud, en proyectos personales | Separados de cualquier cliente o empleador |
+| Dónde corre cada agente | Cloud Run o Agent Runtime, según la regla 6 | No todos los agentes necesitan lo mismo |
+| Infraestructura | Toda en Terraform | Se puede revisar, repetir y borrar. Nada se crea a mano |
+| Interfaz | Streamlit | Una pantalla simple, escrita en Python |
+| Datos y pruebas | Firestore y BigQuery; `uv` y `pytest` | Es lo que el proyecto ya usa |
+
+**Reglas**
+1. "Última versión" significa la última estable que pasa todas las pruebas. Se fija en `uv.lock`, para que todos usen la misma.
+2. Una versión se actualiza en un cambio aparte, nunca mezclada con una función nueva.
+3. Una herramienta nueva entra solo si una spec la necesita y su plan explica por qué no basta lo que ya hay.
+4. No se usa saldo de Google AI Studio.
+5. Excepción a Terraform: la primera activación del acceso con Google (IAP) se hace en la consola, porque el proyecto no tiene organización.
+
+6. Cada agente elige dónde corre en su `plan.md`, con el porqué (ver `docs/adr/001-donde-corre-cada-agente.md`):
+   - **Cloud Run:** pedidos cortos, control del contenedor, pantalla propia o piezas que no son agentes.
+   - **Agent Runtime:** conversaciones con sesión administrada por Google, o tareas largas que deben conservar su estado.
+   - Si los dos sirven, se comparan costo, tiempo y trabajo de mantenimiento antes de elegir.
+7. Un agente se separa en otro servicio solo si hay un motivo. Entre servicios, el estado de la sesión no se comparte: lo necesario viaja en el mensaje.
+
+**Hoy falta:** las imágenes de Cloud Run y Cloud Build todavía usan Python 3.12. Hay un solo agente, en Cloud Run; en Agent Runtime todavía no hay nada creado.
+
+## 4. Calidad: cuándo se puede publicar
+1. Pasan todas las pruebas de código.
+2. Al menos el 90 % de los pedidos sigue el camino correcto.
+3. El juez da 4 o más en cada pregunta del golden set.
+4. Una persona revisó una muestra sin ver la nota del juez.
+
+Si una capa falla: <mark>PENDIENTE 2</mark>
+
+**Hoy falta:** 9 de las 12 respuestas ideales y la revisión humana. La capa 4 todavía no bloquea la publicación.
+
+## 5. Seguridad y privacidad
+- Ninguna clave en el código, en el repositorio ni en Terraform.
+- Todo agente es privado, corra en Cloud Run o en Agent Runtime. A la pantalla solo entran las cuentas de la lista.
+- Los rastros guardan pasos y tiempos, nunca el texto de la pregunta o la respuesta.
+- Qué puede recordar de una persona: <mark>PENDIENTE 3</mark>
+
+## 6. Cómo trabajamos
+1. Primero la spec, después el código. Cada función tiene su carpeta en `specs/`.
+2. La IA no decide en silencio: si falta algo en la spec, pregunta.
+3. Una persona lee los cambios antes de aceptarlos.
+4. `terraform apply` solo después de leer el plan y aprobarlo.
+5. Todo error encontrado se convierte en una prueba antes de corregirlo.
+
+## 7. Cómo cambia este documento
+Se anota qué cambió, por qué y la versión nueva. Después se revisa qué specs quedan afectadas.
+
+| Versión | Fecha | Cambio |
+|---|---|---|
+| 0.1 | 31/12/2026 | Primer borrador, a partir de lo que el proyecto ya hace |
+| 0.2 | 31/12/2026 | El agente atiende a una sola aerolínea, inventada, para que el caso sea concreto. Se propone P7 |
+| 0.3 | 31/12/2026 | Se acepta P7: con dos fuentes, hay que saber cuál manda |
+| 0.4 | 31/12/2026 | Tecnologías: últimas versiones estables, toda la infraestructura en Terraform y Claude separado entre este PC y la nube |
+| 0.5 | 31/12/2026 | Los agentes pueden correr en Cloud Run o en Agent Runtime, con una regla para elegir |

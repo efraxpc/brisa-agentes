@@ -38,6 +38,19 @@ O que acontece com um agente que **lembra** a regra antiga?
 - O filtro medido é uma implementação de referência, fora do repositório. Falta repetir com a versão final.
 - Agente e juiz são da mesma família de modelos e podem compartilhar erros.
 
+## Decisões e especificações (SDD)
+
+Primeiro se decide por escrito, depois se programa. Estes documentos estão em espanhol.
+
+| Onde | O que responde |
+|---|---|
+| [`constitution.md`](constitution.md) | O que vale sempre, em todo o projeto (rascunho 0.5) |
+| [`specs/`](specs/) | O que cada função deve fazer e por quê. Uma pasta por função |
+| [`docs/adr/`](docs/adr/) | Por que cada decisão grande de arquitetura foi tomada |
+| [`docs/GUIA_CICLO_SDD.md`](docs/GUIA_CICLO_SDD.md) | O ciclo completo do agente, passo a passo |
+
+A partir da versão 0.5 da constituição o agente atende a Brisa Aérea, uma empresa inventada. O código ainda conhece só as regras da ANAC.
+
 ## Como funciona
 
 ```mermaid

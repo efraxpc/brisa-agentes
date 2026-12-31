@@ -1,0 +1,20 @@
+/* Estilo de la vista previa de Markdown. Colores: Catppuccin Mocha. */
+body.vscode-dark, body.vscode-dark .github-markdown-body { background: #1e1e2e !important; color: #cdd6f4 !important; }
+body { font-size: 16px; line-height: 1.65; }
+body .markdown-body { max-width: 1100px; margin: 0 auto; }
+body h1, body h2, body h3 { border: 0 !important; font-weight: 700 !important; }
+body h1 { color: #cba6f7 !important; font-size: 2.1em !important; padding-bottom: .3em !important; border-bottom: 3px solid #cba6f7 !important; }
+body h2 { color: #89b4fa !important; margin-top: 1.8em !important; padding: .15em 0 .15em .6em !important; border-left: 6px solid #89b4fa !important; }
+body h3 { color: #94e2d5 !important; }
+body strong { color: #f9e2af !important; }
+body a { color: #89dceb !important; }
+body li::marker { color: #cba6f7; font-weight: 700; }
+body :not(pre) > code { background: #313244 !important; color: #a6e3a1 !important; padding: .15em .45em; border-radius: 6px; }
+body table { border-collapse: collapse; margin: 1em 0; }
+body table th { background: #45475a !important; color: #f5c2e7 !important; text-align: left; }
+body table th, body table td { border: 1px solid #45475a !important; padding: .6em .9em !important; }
+body table tr { background: #1e1e2e !important; }
+body table tbody tr:nth-child(even) { background: #28283d !important; }
+body blockquote { border-left: 5px solid #fab387 !important; background: #28283d !important; color: #cdd6f4 !important; padding: .6em 1em !important; }
+/* Lo que falta decidir: <mark>PENDIENTE</mark> */
+body mark { background: #f9e2af !important; color: #1e1e2e !important; font-weight: 700; padding: .1em .5em; border-radius: 6px; }
