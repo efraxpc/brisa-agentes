@@ -1,6 +1,6 @@
 # Spec 003: recordar el caso durante la conversación
 
-**Estado:** decisiones aceptadas por Efrain el 31/12/2026. Plan y tareas por revisar. Todavía no hay código.
+**Estado:** decisiones aceptadas por Efrain el 31/12/2026. Plan aceptado. En construcción: ver las tareas.
 
 ## Para qué
 Que la persona no repita los hechos en cada pregunta. Si dijo que su vuelo se atrasó 3 horas y después pregunta "¿y si son 5?", el agente entiende de qué habla.

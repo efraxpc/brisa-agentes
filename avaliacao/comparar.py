@@ -2,6 +2,7 @@
   uv run python -m avaliacao.comparar local --fase complexos      (adk api_server neste PC)
   uv run python -m avaliacao.comparar cloud_run
   uv run python -m avaliacao.comparar agent_runtime
+  uv run python -m avaliacao.comparar local --fase conversas      (spec 003; só corre quando se pede)
   uv run python -m avaliacao.comparar tabela
 O juiz corre neste PC (CEREBRO=local): não gasta créditos da API."""
 import argparse
@@ -90,6 +91,8 @@ def preparar(fase: str) -> list[dict]:
     vazio = {"deve": [], "nao_deve": [], "artigos": [], "limite_conhecido": False}
     if fase == "complexos":
         return ler("casos_complexos.json")
+    if fase == "conversas":   # spec 003: C12 já media uma conversa de dois turnos
+        return ler("conversas.json") + [c for c in ler("casos_complexos.json") if c["id"] == "C12"]
     if fase == "trajetoria":
         return [{**vazio, "id": c["id"], "turnos": [c["pedido"]], "status": [c["status"]], "tema": [c["tema"]], "caminho": c["caminho"]}
                 for c in ler("pedidos_capa2.json")]
@@ -105,7 +108,7 @@ def rodar(alvo: str, fases: list[str]) -> None:
     tudo = json.loads(arq.read_text(encoding="utf-8")) if arq.exists() else {}
     if alvo != "local" and "primeira" in fases:
         tudo["primeira"] = [{"id": "primeira", "r": fazer(url, token, ["Quantos quilos posso levar na mala de mão?"])}]
-    for fase in [f for f in fases if f in ("trajetoria", "golden", "complexos")]:
+    for fase in [f for f in fases if f in ("trajetoria", "golden", "complexos", "conversas")]:
         res = correr(url, token, preparar(fase), JUNTOS)
         for x in res:
             x["falhas"] = [x["r"]["erro"]] if x["r"]["erro"] else revisar(x, x["r"])
@@ -130,7 +133,7 @@ def resumo(tudo: dict) -> dict:
     ok = [r for r in todos if not r["erro"]]
     medidos = sorted(x["r"]["segundos"] for f in ("trajetoria", "golden", "complexos") for x in tudo.get(f, []) if not x["r"]["erro"])
     notas = [x["juiz"]["nota"] for f in tudo.values() for x in f if x.get("juiz")]
-    s = {f"{f} (código)": f"{sum(not x['falhas'] for x in tudo[f])}/{len(tudo[f])}" for f in ("trajetoria", "golden", "complexos") if f in tudo}
+    s = {f"{f} (código)": f"{sum(not x['falhas'] for x in tudo[f])}/{len(tudo[f])}" for f in ("trajetoria", "golden", "complexos", "conversas") if f in tudo}
     if notas:
         s["nota média do juiz"] = f"{statistics.mean(notas):.2f} em {len(notas)}"
     if "primeira" in tudo:
@@ -157,7 +160,7 @@ if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
     FASES = ["primeira", "trajetoria", "golden", "complexos", "rajada"]
     a = argparse.ArgumentParser(); a.add_argument("alvo", choices=["local", "cloud_run", "agent_runtime", "tabela"])
-    a.add_argument("--fase", nargs="*", default=FASES, choices=FASES); a = a.parse_args()
+    a.add_argument("--fase", nargs="*", default=FASES, choices=[*FASES, "conversas"]); a = a.parse_args()
     try:
         tabela() if a.alvo == "tabela" else rodar(a.alvo, a.fase)
     except ErroAgente as e:

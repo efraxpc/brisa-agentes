@@ -13,8 +13,9 @@ CASO = {"status": ["ok"], "tema": ["assistencia"], "deve": ["alimentacao"], "nao
 BOA = {"status": "ok", "tema": "assistencia", "direitos": ["alimentacao"], "artigos": ["27"]}
 
 
-def test_casos_usam_nomes_e_artigos_que_existem():
-    casos = ler("casos_complexos.json")
+@pytest.mark.parametrize("arquivo", ["casos_complexos.json", "conversas.json"])
+def test_casos_usam_nomes_e_artigos_que_existem(arquivo):
+    casos = ler(arquivo)
     assert len({c["id"] for c in casos}) == len(casos)
     for c in casos:
         assert set(c["deve"] + c["nao_deve"]) <= set(get_args(Direito)) and not set(c["deve"]) & set(c["nao_deve"])
@@ -41,3 +42,10 @@ def test_dois_turnos_usam_a_mesma_sessao(monkeypatch):
     monkeypatch.setattr(comparar, "abrir_sessao", lambda *_: "s1")
     monkeypatch.setattr(comparar, "consultar", lambda u, t, p, s: vistos.append((p, s)) or {**BOA, "tokens_entrada": 1, "tokens_saida": 1})
     assert comparar.fazer("u", "t", ["a", "b"])["tokens_entrada"] == 2 and vistos == [("a", "s1"), ("b", "s1")]
+
+
+def test_conversas_cobrem_os_criterios_da_spec_003():
+    casos = comparar.preparar("conversas")
+    assert all(len(c["turnos"]) > 1 and c["ideal"] for c in casos) and "C12" in {c["id"] for c in casos}
+    perguntam = {c["id"] for c in casos if c["status"] == ["confirmar_caso"]}
+    assert {c.get("criterio") for c in casos} >= {1, 2, 5, 7} and 0 < len(perguntam) < len(casos)   # há casos em que deve e em que não deve perguntar
