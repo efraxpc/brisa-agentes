@@ -12,13 +12,21 @@ Las marcadas con 🔴 cambian la nube y necesitan el OK de Efrain.
 - [x] T5. Escribir el panel y los avisos en Terraform, con sus pruebas → criterio 7
 - [x] T6. Probar el agente completo en este PC, con Claude de verdad → criterios 1 y 2
 
-## Publicar
-- [ ] T7. 🔴 Crear la imagen nueva. Gasta créditos de Claude → criterio 1
-- [ ] T7b. Completar la calidad que pide la constitución 0.8: las 9 respuestas ideales que faltan y la revisión humana. Sin esto no se hace T8
-- [ ] T8. 🔴 Publicar esa imagen. Coordinar con la spec 002, que pide migrar sin cambiar la imagen → criterio 1
+## Publicar: camino mínimo
+Decisión de Efrain, 31/12/2026: publicar lo mínimo y mejorar desde ahí. Se queda en São Paulo.
+
+- [x] T7. Evaluar esta versión en este PC: camino correcto en 32 de 32 pedidos, y el juez aprueba las 3 preguntas con respuesta ideal
+- [ ] T7b. Revisión humana: Efrain pone nota a esas 3 respuestas sin ver la del juez
+- [ ] T8. 🔴 Crear la imagen del agente. Repite las evaluaciones en la nube y gasta créditos de Claude → criterio 1
+- [ ] T8b. 🔴 Publicar esa imagen en São Paulo. La pantalla no cambia → criterio 1
+
+## Después, de a una mejora
 - [ ] T9. 🔴 Aplicar el panel y los avisos con `observar = true` → criterio 8
 - [ ] T10. 🔴 Si se aplica desde GitHub: dar a `github-aplicar` permiso para métricas, paneles y avisos
+- Terminar la spec 003: la ficha ya va en el agente, pero no se usa hasta que la pantalla la envíe. Incluye borrar el texto de cada pregunta al responder
+- Las 9 respuestas ideales que faltan
+- Migrar la región (spec 002) y publicar desde GitHub (spec 004)
 
 ## Comprobar
-- [ ] T11. Hacer una pregunta desde la pantalla y verla en el panel → criterio 8
+- [ ] T11. Hacer una pregunta desde la pantalla y ver su registro con `gcp.revisar_sinais`
 - [ ] T12. Hacer la primera revisión semanal y escribir "Lo aprendido"
