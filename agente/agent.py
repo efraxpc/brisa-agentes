@@ -14,7 +14,7 @@ from google.adk import Context, Event, Workflow
 from google.adk.agents import LlmAgent
 from google.genai import types
 
-from . import banco, memoria
+from . import banco, memoria, registro
 from .cerebro import cerebro_do_agente
 from .esquema import Intencao, Rascunho, Resposta
 
@@ -126,25 +126,28 @@ def revisar(ctx: Context, node_input: dict):
     return Event(output=pedido_de_escrita(ctx, achados), state={"tentativa": tentativa}, route="corrigir")
 
 
-def finalizar(**campos) -> Event:
-    texto = Resposta(**campos).model_dump_json()
+def finalizar(ctx: Context, **campos) -> Event:
+    """Todo pedido termina aqui: é o lugar do registro (spec 005)."""
+    resposta = Resposta(**campos)
+    registro.registrar(ctx, resposta)
+    texto = resposta.model_dump_json()
     return Event(output=texto, content=types.Content(role="model", parts=[types.Part(text=texto)]))
 
 
 def responder(ctx: Context, node_input: dict):
-    return finalizar(status="ok", tema=ctx.state["tema"], **node_input)
+    return finalizar(ctx, status="ok", tema=ctx.state["tema"], **node_input)
 
 
-def recusar(node_input: str):
-    return finalizar(status="recusado", tema="", resposta=node_input)
+def recusar(ctx: Context, node_input: str):
+    return finalizar(ctx, status="recusado", tema="", resposta=node_input)
 
 
-def avisar_sem_regra():
-    return finalizar(status="sem_regra", tema="", resposta="Não tenho uma regra sobre esse assunto. Consulte a ANAC ou a empresa aérea.")
+def avisar_sem_regra(ctx: Context):
+    return finalizar(ctx, status="sem_regra", tema="", resposta="Não tenho uma regra sobre esse assunto. Consulte a ANAC ou a empresa aérea.")
 
 
 def chamar_pessoa(ctx: Context, node_input: list):
-    return finalizar(status="precisa_revisao", tema=ctx.state["tema"], resposta="Uma pessoa precisa revisar: " + "; ".join(node_input))
+    return finalizar(ctx, status="precisa_revisao", tema=ctx.state["tema"], resposta="Uma pessoa precisa revisar: " + "; ".join(node_input))
 
 
 # ---------- grafo ----------

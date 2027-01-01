@@ -164,3 +164,47 @@ run "dos_regiones_a_la_vez" {
     error_message = "Las dos pantallas llevan la misma protección"
   }
 }
+
+run "sin_observar_no_se_crea_nada" {
+  command = plan
+  variables {
+    observar      = false
+    correo_avisos = "eu@exemplo.com"
+  }
+  assert {
+    condition     = length(google_project_service.observar) + length(google_logging_metric.pedidos) + length(google_logging_metric.segundos) + length(google_monitoring_dashboard.agente) + length(google_monitoring_alert_policy.avisos) + length(google_monitoring_notification_channel.correo) == 0
+    error_message = "Apagado, no debe crear nada"
+  }
+}
+
+run "observar_sin_texto_y_con_dos_avisos" {
+  command = plan
+  variables {
+    observar      = true
+    correo_avisos = "eu@exemplo.com"
+  }
+  assert {
+    condition     = toset(keys(google_logging_metric.pedidos[0].label_extractors)) == toset(["status", "tema", "origem"])
+    error_message = "La métrica solo puede llevar estado, tema y origen"
+  }
+  assert {
+    condition     = toset(keys(google_monitoring_alert_policy.avisos)) == toset(["revision", "caidas"])
+    error_message = "Solo dos avisos"
+  }
+  assert {
+    condition     = strcontains(google_monitoring_alert_policy.avisos["revision"].conditions[0].condition_threshold[0].filter, "metric.labels.origem=\"pessoa\"")
+    error_message = "Nuestras pruebas no deben disparar avisos"
+  }
+}
+
+run "observar_sin_correo_deja_solo_el_panel" {
+  command = plan
+  variables {
+    observar      = true
+    correo_avisos = ""
+  }
+  assert {
+    condition     = length(google_monitoring_dashboard.agente) == 1 && length(google_monitoring_alert_policy.avisos) == 0
+    error_message = "Sin correo no hay avisos, pero sí panel"
+  }
+}

@@ -3,7 +3,7 @@
 Reglas que valen para todo el proyecto. Cada spec, plan y tarea debe respetarlas.
 Si una spec contradice este documento, se corrige la spec o se cambia primero la constitución.
 
-Versión 0.6 · borrador · 31/12/2026
+Versión 0.7 · borrador · 31/12/2026
 
 ## 1. Misión
 Responder dudas de los pasajeros de Brisa Aérea con la regla vigente de la ANAC y las políticas de la empresa, citando la fuente, y avisar cuando no hay una respuesta segura.
@@ -69,6 +69,7 @@ Si una capa falla: <mark>PENDIENTE 2</mark>
 - Ninguna clave en el código, en el repositorio ni en Terraform.
 - Todo agente es privado, corra en Cloud Run o en Agent Runtime. A la pantalla solo entran las cuentas de la lista.
 - Los rastros guardan pasos y tiempos, nunca el texto de la pregunta o la respuesta.
+- El registro de cada pedido guarda solo los campos que lista la spec 005. Tampoco lleva texto ni el código de la persona.
 - Qué puede recordar de una persona: <mark>PENDIENTE 3</mark>
 
 ## 6. Cómo trabajamos
@@ -77,6 +78,8 @@ Si una capa falla: <mark>PENDIENTE 2</mark>
 3. Una persona lee los cambios antes de aceptarlos.
 4. `terraform apply` solo después de leer el plan y aprobarlo.
 5. Todo error encontrado se convierte en una prueba antes de corregirlo.
+6. Toda spec que cambie lo que hace el agente dice cómo se observa: qué señal se mira, cuál es su límite y qué se hace si se pasa.
+7. Las señales se revisan una vez por semana (ver `docs/RUTINA_OBSERVAR.md`). Muestran el problema; el cambio se decide en la spec.
 
 ## 7. Cómo cambia este documento
 Se anota qué cambió, por qué y la versión nueva. Después se revisa qué specs quedan afectadas.
@@ -89,3 +92,4 @@ Se anota qué cambió, por qué y la versión nueva. Después se revisa qué spe
 | 0.4 | 31/12/2026 | Tecnologías: últimas versiones estables, toda la infraestructura en Terraform y Claude separado entre este PC y la nube |
 | 0.5 | 31/12/2026 | Los agentes pueden correr en Cloud Run o en Agent Runtime, con una regla para elegir |
 | 0.6 | 31/12/2026 | La región pasa de São Paulo a us-central1, por precio |
+| 0.7 | 31/12/2026 | Se observa el uso real: cada spec define sus señales y se revisan cada semana. Las pruebas solo detectan lo que alguien previó |
