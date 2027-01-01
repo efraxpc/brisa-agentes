@@ -41,7 +41,7 @@ Límites aceptados por Efrain el 31/12/2026 como punto de partida. Se revisan cu
 Está en [docs/RUTINA_OBSERVAR.md](../../docs/RUTINA_OBSERVAR.md).
 
 ## Fuera de esta spec
-- Guardar preguntas reales o agregar un botón para reportar un problema. Necesita decidir antes qué se puede guardar (PENDIENTE 3 de la constitución).
+- Guardar preguntas reales o agregar un botón para reportar un problema. La constitución 1.0 no permite guardar el texto; habría que cambiarla primero.
 - Saber si una respuesta era correcta. Eso lo miden las evaluaciones.
 - Señales de la memoria: van en la spec 003.
 

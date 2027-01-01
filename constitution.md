@@ -3,7 +3,7 @@
 Reglas que valen para todo el proyecto. Cada spec, plan y tarea debe respetarlas.
 Si una spec contradice este documento, se corrige la spec o se cambia primero la constitución.
 
-Versión 0.8 · borrador · 31/12/2026
+Versión 1.0 · 31/12/2026
 
 ## 1. Misión
 Responder dudas de los pasajeros de Brisa Aérea con la regla vigente de la ANAC y las políticas de la empresa, citando la fuente, y avisar cuando no hay una respuesta segura.
@@ -63,14 +63,19 @@ Responder dudas de los pasajeros de Brisa Aérea con la regla vigente de la ANAC
 
 **Si una capa falla, no se publica.** Se corrige y se repiten todas las pruebas, no solo la que falló: un arreglo puede romper otra cosa.
 
-**Hoy falta:** 9 de las 12 respuestas ideales y la revisión humana. La capa 4 todavía no bloquea la publicación.
+**Hoy falta:** 9 de las 12 respuestas ideales y la revisión humana. La capa 4 todavía no bloquea sola la publicación: por ahora la regla se cumple a mano.
 
 ## 5. Seguridad y privacidad
 - Ninguna clave en el código, en el repositorio ni en Terraform.
 - Todo agente es privado, corra en Cloud Run o en Agent Runtime. A la pantalla solo entran las cuentas de la lista.
 - Los rastros guardan pasos y tiempos, nunca el texto de la pregunta o la respuesta.
 - El registro de cada pedido guarda solo los campos que lista la spec 005. Tampoco lleva texto ni el código de la persona.
-- Qué puede recordar de una persona: <mark>PENDIENTE 3</mark>
+- **El agente recuerda el caso, no a la persona:**
+  - *En la conversación:* solo hechos de una lista cerrada, como el tipo de problema o las horas de espera. Se borran al terminar.
+  - *Entre visitas:* solo si la persona da permiso. El caso abierto y cómo prefiere la respuesta, por 30 días como máximo. Puede verlo y borrarlo cuando quiera.
+  - *Nunca:* nombre, documentos, código de reserva, datos de salud ni el texto de lo que escribió.
+  - Un recuerdo nunca cambia un derecho: manda la regla oficial (P1).
+  - Se prueba con casos inventados. Antes de atender pasajeros reales hay que revisar la LGPD.
 
 ## 6. Cómo trabajamos
 1. Primero la spec, después el código. Cada función tiene su carpeta en `specs/`.
@@ -94,3 +99,4 @@ Se anota qué cambió, por qué y la versión nueva. Después se revisa qué spe
 | 0.6 | 31/12/2026 | La región pasa de São Paulo a us-central1, por precio |
 | 0.7 | 31/12/2026 | Se observa el uso real: cada spec define sus señales y se revisan cada semana. Las pruebas solo detectan lo que alguien previó |
 | 0.8 | 31/12/2026 | Si una capa de calidad falla, no se publica. Sin esta regla, los mínimos eran solo una recomendación |
+| 1.0 | 31/12/2026 | El agente recuerda el caso, no a la persona. Así no hay que repetir los hechos y se guarda lo mínimo. Ya no quedan decisiones pendientes |
