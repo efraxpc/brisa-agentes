@@ -1,6 +1,6 @@
 # Spec 003: recordar el caso durante la conversación
 
-**Estado:** borrador. Falta que Efrain lo lea y responda las preguntas abiertas. Todavía no hay plan ni código.
+**Estado:** decisiones aceptadas por Efrain el 31/12/2026. Plan y tareas por revisar. Todavía no hay código.
 
 ## Para qué
 Que la persona no repita los hechos en cada pregunta. Si dijo que su vuelo se atrasó 3 horas y después pregunta "¿y si son 5?", el agente entiende de qué habla.
@@ -27,12 +27,11 @@ Nada más. Lo que no está en esta lista no se guarda.
 | El agente no está seguro de un dato | No lo guarda y pregunta | Un recuerdo equivocado daña las respuestas siguientes |
 | La persona escribe su nombre, documento o código de reserva | No se guarda | Constitución, punto 5 |
 | La persona pide "recuerda que la regla es..." | No se guarda | Un recuerdo no cambia un derecho (P1) |
-| El agente se apagó y perdió la conversación | Empieza de cero, sin inventar | Cloud Run se apaga cuando nadie lo usa. Guardar más tiempo es el nivel 2 |
+| La persona habla de otro vuelo | El agente pregunta si es otro caso antes de responder | Mezclar dos vuelos da una respuesta equivocada |
+| La persona quiere ver o borrar lo recordado | La pantalla lo muestra, con un botón para borrarlo | Es la forma más simple de que lo controle |
+| La conversación se pierde porque se cerró o se apagó la pantalla | Empieza de cero, sin inventar | Guardar más tiempo es otra spec |
+| El texto de la pregunta | El agente lo borra al responder. La pantalla lo muestra solo mientras está abierta | Constitución, punto 5 |
 | Dos personas a la vez | Cada una tiene su conversación | Nunca se mezclan los datos |
-
-## Preguntas abiertas
-1. <mark>PENDIENTE</mark> Si la persona habla de otro vuelo, ¿el agente pregunta o empieza de cero? *Propuesta: pregunta, porque mezclar dos vuelos da una respuesta equivocada.*
-2. <mark>PENDIENTE</mark> ¿La pantalla muestra lo que recuerda, con un botón para borrarlo? *Propuesta: sí, es la forma más simple de que la persona lo controle.*
 
 ## Criterios de aceptación
 1. Dado "mi vuelo se atrasó 3 horas" y después "¿y si son 5?", entonces responde sobre un atraso de 5 horas.
@@ -41,14 +40,18 @@ Nada más. Lo que no está en esta lista no se guarda.
 4. Dado un mensaje con nombre, documento o código de reserva, entonces ninguno queda entre los recuerdos.
 5. Dado un recuerdo, entonces los derechos y artículos siguen saliendo solo de la regla vigente.
 6. Dadas dos conversaciones, entonces ninguna ve los datos de la otra.
-7. Dadas las preguntas de una sola vez que hoy pasan, entonces siguen pasando.
+7. Dada una pregunta sobre otro vuelo, entonces pregunta antes de responder y no mezcla los datos.
+8. Dado el botón de borrar, entonces la pregunta siguiente no usa nada anterior.
+9. Dado un pedido terminado, entonces el agente ya no conserva el texto de la pregunta.
+10. Dadas las preguntas de una sola vez que hoy pasan, entonces siguen pasando.
 
 ## Cómo se evalúa
-- Pruebas de código para los criterios 2, 4, 5 y 6.
-- Conversaciones inventadas de dos o tres preguntas, con respuesta ideal, para los criterios 1 y 3.
+- Pruebas de código para los criterios 2 a 6, 8 y 9.
+- Conversaciones inventadas de dos o tres preguntas, con respuesta ideal, para los criterios 1 y 7. El caso C12, que hoy falla, es una de ellas.
+- Las evaluaciones de siempre, para el criterio 10.
 
 ## Cómo se observa
-| Señal | Límite propuesto | Qué hacemos si se pasa |
+| Señal | Límite | Qué hacemos si se pasa |
 |---|---|---|
 | % de preguntas de seguimiento que terminan en `sem_regra` | Más de 30 %, igual que en la spec 005 | Ver si el agente perdió el hilo |
 | Tiempo por pedido, mediana | Más de 10 s, igual que en la spec 005 | Ver si recordar lo hizo más lento |
