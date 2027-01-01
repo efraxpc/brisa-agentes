@@ -7,7 +7,7 @@ Una a la vez. Las marcadas con 🔴 cambian la nube y necesitan el OK de Efrain.
 
 ## Construir (la nube no cambia)
 - [x] T2. Escribir las conversaciones de prueba, con C12, y verlas fallar → criterios 1 y 7
-- [ ] T3. Pruebas y código de la ficha: lista cerrada y juntar datos → criterios 2, 4 y 5
+- [x] T3. Pruebas y código de la ficha: lista cerrada y juntar datos → criterios 2, 4 y 5
 - [ ] T4. El agente usa la ficha y dice qué recordó → criterios 1 y 3
 - [ ] T5. El agente pregunta si es otro vuelo → criterio 7
 - [ ] T6. Enviar la ficha y borrar la sesión al terminar → criterios 6 y 9
