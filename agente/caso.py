@@ -38,3 +38,23 @@ def ler_caso(dados) -> Caso:
 def juntar(antes: Caso, novo: Caso) -> Caso:
     """Vale o dado novo. O que a pessoa não repetiu continua como estava."""
     return antes.model_copy(update=novo.model_dump(exclude_none=True))
+
+
+# Que fatos mudam a resposta de cada tema. Nos outros temas a ficha não entra: o atraso não muda o peso da mala.
+SERVEM = {"assistencia": ("o_que_houve", "horas_espera", "mora_na_cidade"), "alternativas": ("o_que_houve", "horas_espera"),
+          "informacao": ("o_que_houve",), "reembolso": ("o_que_houve",), "pretericao": ("o_que_houve",)}
+NOMES = {"atraso": "voo atrasado", "cancelamento": "voo cancelado", "embarque_negado": "embarque negado", "bagagem": "problema com a bagagem"}
+
+
+def usados(antes: Caso, novo: Caso, tema: str) -> Caso:
+    """O que veio de perguntas anteriores e serve para este tema. O que a pessoa acabou de dizer não é lembrança."""
+    return Caso(**{c: getattr(antes, c) for c in SERVEM.get(tema, ()) if getattr(novo, c) is None})
+
+
+def descrever(caso: Caso) -> str:
+    partes = [NOMES[caso.o_que_houve]] if caso.o_que_houve else []
+    if (h := caso.horas_espera) is not None:
+        partes.append(f"{h:g} hora{'' if h == 1 else 's'} de espera".replace(".", ","))
+    if caso.mora_na_cidade is not None:
+        partes.append(("" if caso.mora_na_cidade else "não ") + "mora na cidade do aeroporto")
+    return ", ".join(partes)

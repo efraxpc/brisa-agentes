@@ -10,10 +10,14 @@ AVISO = "Informação geral com base na Resolução nº 400/2016 da ANAC. Não �
 
 
 class Intencao(BaseModel):
-    """O que o nó `entender` decide. Só classifica: não responde."""
+    """O que o nó `entender` decide. Só classifica e anota fatos: não responde."""
     aceito: bool
     tema: Tema
     motivo: str
+    # Fatos para a ficha do caso (spec 003). Quem valida é agente/caso.py.
+    o_que_houve: Literal["atraso", "cancelamento", "embarque_negado", "bagagem"] | None = Field(None, description="o que aconteceu com o voo; null se esta mensagem não diz")
+    horas_espera: float | None = Field(None, description="horas de espera ou de atraso ditas nesta mensagem, ex.: 1.5; null se não diz")
+    mora_na_cidade: bool | None = Field(None, description="se a pessoa diz que mora, ou que não mora, na cidade do aeroporto onde está; null se não diz")
 
 
 class Rascunho(BaseModel):
@@ -31,6 +35,7 @@ class Resposta(BaseModel):
     direitos: list[Direito] = []
     artigos: list[str] = []
     falta_saber: str = ""
+    caso: dict = {}   # a ficha atualizada: a tela guarda e manda de volta na próxima pergunta
     aviso: str = AVISO
 
 

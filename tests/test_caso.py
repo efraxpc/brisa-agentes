@@ -3,7 +3,7 @@ from typing import get_args
 
 import pytest
 
-from agente.caso import Caso, juntar, ler_caso
+from agente.caso import Caso, descrever, juntar, ler_caso, usados
 from agente.esquema import Tema
 
 CHEIO = {"tema": "assistencia", "o_que_houve": "atraso", "horas_espera": 3, "mora_na_cidade": True}
@@ -73,3 +73,18 @@ def test_nao_ha_onde_guardar_uma_regra():
 def test_os_temas_sao_os_do_agente():
     campo = Caso.model_json_schema()["properties"]["tema"]["anyOf"][0]
     assert set(campo["enum"]) == set(get_args(Tema)) - {"nenhum"}
+
+
+# ---------- critério 3: dizer o que foi lembrado ----------
+@pytest.mark.parametrize("dados,frase", [
+    (CHEIO, "voo atrasado, 3 horas de espera, mora na cidade do aeroporto"), ({"horas_espera": 1}, "1 hora de espera"),
+    ({"horas_espera": 1.5}, "1,5 horas de espera"), ({"mora_na_cidade": False}, "não mora na cidade do aeroporto"), ({"tema": "assistencia"}, ""), ({}, "")])
+def test_a_ficha_em_palavras(dados, frase):
+    assert descrever(ler_caso(dados)) == frase
+
+
+def test_so_conta_o_que_veio_de_antes_e_serve_para_o_tema():
+    antes = ler_caso(CHEIO)
+    assert usados(antes, ler_caso({"horas_espera": 5}), "assistencia") == ler_caso({"o_que_houve": "atraso", "mora_na_cidade": True})
+    assert usados(antes, Caso(), "reembolso") == ler_caso({"o_que_houve": "atraso"})
+    assert usados(antes, Caso(), "bagagem_mao") == Caso()   # o atraso não muda o peso da mala
