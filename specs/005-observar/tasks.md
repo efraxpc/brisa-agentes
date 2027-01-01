@@ -14,6 +14,7 @@ Las marcadas con 🔴 cambian la nube y necesitan el OK de Efrain.
 
 ## Publicar
 - [ ] T7. 🔴 Crear la imagen nueva. Gasta créditos de Claude → criterio 1
+- [ ] T7b. Completar la calidad que pide la constitución 0.8: las 9 respuestas ideales que faltan y la revisión humana. Sin esto no se hace T8
 - [ ] T8. 🔴 Publicar esa imagen. Coordinar con la spec 002, que pide migrar sin cambiar la imagen → criterio 1
 - [ ] T9. 🔴 Aplicar el panel y los avisos con `observar = true` → criterio 8
 - [ ] T10. 🔴 Si se aplica desde GitHub: dar a `github-aplicar` permiso para métricas, paneles y avisos

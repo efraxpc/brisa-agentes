@@ -3,7 +3,7 @@
 Reglas que valen para todo el proyecto. Cada spec, plan y tarea debe respetarlas.
 Si una spec contradice este documento, se corrige la spec o se cambia primero la constitución.
 
-Versión 0.7 · borrador · 31/12/2026
+Versión 0.8 · borrador · 31/12/2026
 
 ## 1. Misión
 Responder dudas de los pasajeros de Brisa Aérea con la regla vigente de la ANAC y las políticas de la empresa, citando la fuente, y avisar cuando no hay una respuesta segura.
@@ -61,7 +61,7 @@ Responder dudas de los pasajeros de Brisa Aérea con la regla vigente de la ANAC
 3. El juez da 4 o más en cada pregunta del golden set.
 4. Una persona revisó una muestra sin ver la nota del juez.
 
-Si una capa falla: <mark>PENDIENTE 2</mark>
+**Si una capa falla, no se publica.** Se corrige y se repiten todas las pruebas, no solo la que falló: un arreglo puede romper otra cosa.
 
 **Hoy falta:** 9 de las 12 respuestas ideales y la revisión humana. La capa 4 todavía no bloquea la publicación.
 
@@ -93,3 +93,4 @@ Se anota qué cambió, por qué y la versión nueva. Después se revisa qué spe
 | 0.5 | 31/12/2026 | Los agentes pueden correr en Cloud Run o en Agent Runtime, con una regla para elegir |
 | 0.6 | 31/12/2026 | La región pasa de São Paulo a us-central1, por precio |
 | 0.7 | 31/12/2026 | Se observa el uso real: cada spec define sus señales y se revisan cada semana. Las pruebas solo detectan lo que alguien previó |
+| 0.8 | 31/12/2026 | Si una capa de calidad falla, no se publica. Sin esta regla, los mínimos eran solo una recomendación |
