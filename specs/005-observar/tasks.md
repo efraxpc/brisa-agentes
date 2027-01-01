@@ -16,7 +16,7 @@ Las marcadas con 🔴 cambian la nube y necesitan el OK de Efrain.
 Decisión de Efrain, 31/12/2026: publicar lo mínimo y mejorar desde ahí. Se queda en São Paulo.
 
 - [x] T7. Evaluar esta versión en este PC: camino correcto en 32 de 32 pedidos, y el juez aprueba las 3 preguntas con respuesta ideal
-- [ ] T7b. Revisión humana: Efrain pone nota a esas 3 respuestas sin ver la del juez
+- [x] T7b. Revisión humana, sin ver la nota del juez (01/01/2027). Efrain: G01 5, G02 5, G03 5. Juez: G01 5, G02 4, G03 5. Coinciden en aprobar las 3. Las leyó resumidas en español, con enlace al texto completo
 - [ ] T8. 🔴 Crear la imagen del agente. Repite las evaluaciones en la nube y gasta créditos de Claude → criterio 1
 - [ ] T8b. 🔴 Publicar esa imagen en São Paulo. La pantalla no cambia → criterio 1
 
