@@ -132,6 +132,15 @@ Depois, `servicos` (região e imagens) e `pessoas` em `infra/terraform.tfvars`, 
 perguntas e respostas não é enviado. Entre pedidos o Cloud Run tira a CPU: o último trecho de um rastro pode chegar só no pedido seguinte
 ou quando a instância desliga.
 
+## Sinais do uso real
+
+Ao terminar cada pedido, o agente publicado escreve uma linha com status, tema, tentativas, segundos, origem e versão. Nunca o texto nem o código da pessoa.
+Os limites e o porquê estão na [spec 005](specs/005-observar/spec.md); a rotina semanal, em [`docs/RUTINA_OBSERVAR.md`](docs/RUTINA_OBSERVAR.md).
+
+    uv run python -m gcp.revisar_sinais
+
+`observar = true` e `correo_avisos` em `infra/terraform.tfvars` criam o painel e dois avisos. Ainda não publicado.
+
 ## Fonte
 
 Textos de `dados/regras.json`: trechos da [Resolução nº 400/2016, texto compilado](https://www.anac.gov.br/assuntos/legislacao/legislacao-1/resolucoes/resolucoes-2016/resolucao-no-400-13-12-2016), consultado em 25/12/2026.

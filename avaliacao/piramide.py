@@ -67,10 +67,18 @@ async def capa2(maximo: int, erro: str) -> bool:
     return len(certos) / n >= MINIMO_CAPA2
 
 
+def sem_ficha(resposta: str) -> str:
+    """O juiz recebe o mesmo de sempre: a ficha do caso (spec 003) é para a tela, não faz parte da resposta."""
+    try:
+        return ler_resposta(resposta).model_dump_json(exclude={"caso"})
+    except ValueError:
+        return resposta
+
+
 async def avaliar(item: dict, erro: str) -> dict:
     """Uma pergunta do golden set: executa o agente, revisa com código e pede a nota ao juiz."""
     r = await executar(item["pergunta"], erro)
-    v = await julgar(item["pergunta"], buscar_regra(item["tema"])["texto"], item["ideal"], r["resposta"])
+    v = await julgar(item["pergunta"], buscar_regra(item["tema"])["texto"], item["ideal"], sem_ficha(r["resposta"]))
     falhas = revisar_codigo(r["resposta"], item)
     return {"id": item["id"], "resposta": r["resposta"], "caminho": r["caminho"], "codigo": falhas, "juiz": v,
             "passou": v["nota"] >= MINIMO_CAPA3 and not falhas, "agente_tokens": [r["tokens_entrada"], r["tokens_saida"]]}

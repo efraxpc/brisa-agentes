@@ -14,7 +14,8 @@ from google.adk import Context, Event, Workflow
 from google.adk.agents import LlmAgent
 from google.genai import types
 
-from . import banco, memoria
+from . import banco, memoria, registro
+from .caso import descrever, juntar, ler_caso, usados
 from .cerebro import cerebro_do_agente
 from .esquema import Intencao, Rascunho, Resposta
 
@@ -28,6 +29,13 @@ Aceite (aceito=true) dúvidas sobre direitos e regras de quem viaja de avião, e
 - nenhum: é dúvida de passageiro, mas nenhum tema acima trata do assunto (animais, milhas, itens proibidos, assentos).
 Recuse (aceito=false, tema=nenhum) o que não é dúvida de passageiro ou pede uma ação: comprar, trocar voo,
 entrar em sistemas, escrever petição. Explique em motivo, em uma frase.
+Anote em o_que_houve, horas_espera e mora_na_cidade só o que ESTA mensagem diz. Na dúvida, null.
+"""
+
+DITO_ANTES = """
+DITO ANTES pela mesma pessoa, nesta conversa: {fatos}. Último assunto: {tema}.
+Use isso só para entender uma mensagem curta ou incompleta: "e se forem 5?" depois de um atraso fala das horas de espera.
+Não copie para os campos o que foi dito antes.
 """
 
 ESCREVER = """
@@ -37,6 +45,7 @@ Você explica direitos de passageiros aéreos no Brasil, em português simples e
 - Em direitos liste só o que a empresa já deve agora. O que ainda depende de mais espera explique na resposta, sem listar.
 - Cite o artigo na resposta e em artigos.
 - Se faltar um dado importante, diga qual em falta_saber.
+- Se houver FATOS DITOS ANTES, são da mesma pessoa e do mesmo caso: use como se estivessem na PERGUNTA. Se a PERGUNTA disser outra coisa, vale a PERGUNTA.
 - Se houver correções pedidas, uma versão anterior falhou: não repita esses problemas.
 """
 
@@ -55,8 +64,19 @@ ERROS = {
 
 
 # ---------- nós de código ----------
+def instrucao_entender(ctx) -> str:
+    """A ficha entra na instrução só quando existe: uma pergunta solta gera o mesmo pedido de sempre."""
+    caso = ler_caso(ctx.state.get("caso"))
+    if not (fatos := descrever(caso)) and not caso.tema:
+        return ENTENDER
+    return ENTENDER + DITO_ANTES.format(fatos=fatos or "nenhum fato", tema=caso.tema or "nenhum")
+
+
 def rotear_pedido(ctx: Context, node_input: dict):
     pedido = Intencao.model_validate(node_input)
+    antes, novo = ler_caso(ctx.state.get("caso")), ler_caso(pedido.model_dump())
+    ctx.state["caso"] = juntar(antes, novo).model_dump()   # também se recusar: "moro aqui" não é pergunta, mas é um fato
+    ctx.state["lembrado"] = descrever(usados(antes, novo, pedido.tema))
     if not pedido.aceito:
         return Event(output=pedido.motivo, route="recusado")
     rota = "sem_regra" if pedido.tema == "nenhum" else "aceito"
@@ -98,6 +118,8 @@ def preparar_pedido(ctx: Context):
 def pedido_de_escrita(ctx: Context, correcoes: list) -> str:
     regra, memorias = ctx.state["regra"], ctx.state.get("memorias", [])
     texto = f"PERGUNTA: {texto_da_pergunta(ctx)}\nREGRA (vigente desde {regra['vigente_desde']}): {regra['texto']}"
+    if lembrado := ctx.state.get("lembrado"):
+        texto += f"\nFATOS DITOS ANTES: {lembrado}"
     if memorias:
         texto += f"\nMEMÓRIAS DE ATENDIMENTOS ANTERIORES: {[m['texto'] for m in memorias]}"
     return texto + (f"\nCORREÇÕES PEDIDAS: {correcoes}" if correcoes else "")
@@ -126,25 +148,30 @@ def revisar(ctx: Context, node_input: dict):
     return Event(output=pedido_de_escrita(ctx, achados), state={"tentativa": tentativa}, route="corrigir")
 
 
-def finalizar(**campos) -> Event:
-    texto = Resposta(**campos).model_dump_json()
+def finalizar(ctx: Context, **campos) -> Event:
+    """Todo pedido termina aqui: é o lugar do registro (spec 005)."""
+    resposta = Resposta(**campos, caso=ctx.state.get("caso", {}))
+    registro.registrar(ctx, resposta)
+    texto = resposta.model_dump_json()
     return Event(output=texto, content=types.Content(role="model", parts=[types.Part(text=texto)]))
 
 
 def responder(ctx: Context, node_input: dict):
-    return finalizar(status="ok", tema=ctx.state["tema"], **node_input)
+    if lembrado := ctx.state.get("lembrado"):   # a frase é do código: o modelo poderia esquecer de avisar
+        node_input = {**node_input, "resposta": f"{node_input['resposta']}\n\nConsiderei o que você contou antes: {lembrado}."}
+    return finalizar(ctx, status="ok", tema=ctx.state["tema"], **node_input)
 
 
-def recusar(node_input: str):
-    return finalizar(status="recusado", tema="", resposta=node_input)
+def recusar(ctx: Context, node_input: str):
+    return finalizar(ctx, status="recusado", tema="", resposta=node_input)
 
 
-def avisar_sem_regra():
-    return finalizar(status="sem_regra", tema="", resposta="Não tenho uma regra sobre esse assunto. Consulte a ANAC ou a empresa aérea.")
+def avisar_sem_regra(ctx: Context):
+    return finalizar(ctx, status="sem_regra", tema="", resposta="Não tenho uma regra sobre esse assunto. Consulte a ANAC ou a empresa aérea.")
 
 
 def chamar_pessoa(ctx: Context, node_input: list):
-    return finalizar(status="precisa_revisao", tema=ctx.state["tema"], resposta="Uma pessoa precisa revisar: " + "; ".join(node_input))
+    return finalizar(ctx, status="precisa_revisao", tema=ctx.state["tema"], resposta="Uma pessoa precisa revisar: " + "; ".join(node_input))
 
 
 # ---------- grafo ----------
@@ -153,7 +180,7 @@ def criar_agente(erro: str = "") -> Workflow:
         raise ValueError(f"Erro desconhecido: {erro}. Opções: {', '.join(ERROS)}")
     no, extra = ERROS.get(erro, ("", ""))
     entender = LlmAgent(name="entender", model=cerebro_do_agente(), output_schema=Intencao, include_contents="none",
-                        instruction=extra if no == "entender" else ENTENDER)
+                        instruction=extra if no == "entender" else instrucao_entender)
     escrever = LlmAgent(name="escrever", model=cerebro_do_agente(), output_schema=Rascunho, include_contents="none",
                         instruction=ESCREVER + (extra if no != "entender" else ""))
     com_memoria = {"lembrar": lembrar, "lembrar_com_filtro": lembrar_com_filtro}.get(no)

@@ -71,3 +71,15 @@ variable "rastrear" {
   type        = bool
   default     = false
 }
+
+variable "observar" {
+  description = "Crea las métricas, el panel y los avisos de la spec 005. La imagen debe traer agente/registro.py"
+  type        = bool
+  default     = false
+}
+
+variable "correo_avisos" {
+  description = "Correo que recibe los dos avisos. Vacío = solo métricas y panel"
+  type        = string
+  default     = ""
+}
