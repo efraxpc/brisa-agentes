@@ -3,7 +3,7 @@
 Reglas que valen para todo el proyecto. Cada spec, plan y tarea debe respetarlas.
 Si una spec contradice este documento, se corrige la spec o se cambia primero la constitución.
 
-Versión 1.0 · 31/12/2026
+Versión 1.1 · 02/01/2027
 
 ## 1. Misión
 Responder dudas de los pasajeros de Brisa Aérea con la regla vigente de la ANAC y las políticas de la empresa, citando la fuente, y avisar cuando no hay una respuesta segura.
@@ -24,6 +24,9 @@ Responder dudas de los pasajeros de Brisa Aérea con la regla vigente de la ANAC
 | P5 | El modelo entiende y escribe. El código decide rutas, fechas y permisos. | El código es previsible, gratis y se puede probar. | `test_so_dois_nos_usam_ia_e_e_claude` |
 | P6 | El agente informa. No compra, no cambia vuelos y no escribe peticiones. | Limita el daño de un error. | Ruta `recusado`, capa 2 |
 | P7 | La política de Brisa puede mejorar un derecho de la ANAC, nunca reducirlo. | La empresa no puede dar menos que la regla oficial. | Falta crear la prueba |
+| P8 | Cada cuenta de servicio (agente, pantalla, construcción, GitHub) tiene solo los permisos de su función. El agente usa una identidad propia de corta duración y no existe ninguna llave de cuenta de servicio. | Una cuenta comprometida o una llave filtrada da acceso durante meses. Limitar cada cuenta limita el daño. | Prueba que falla si Terraform crea una llave de cuenta de servicio, y revisión de permisos IAM en cada plan de Terraform |
+| P9 | Cada pedido se puede atribuir a una instancia y a una versión, sin guardar texto ni código de la persona. | Permite investigar un incidente sin violar la privacidad (punto 5). | Prueba que el registro tiene los campos de la spec 005 más el ID de instancia y la versión de la plantilla de prompt |
+| P10 | Toda llamada a una herramienta se niega por defecto si no está en la lista declarada del agente. | La disponibilidad de una herramienta es un permiso. Refuerza P6 y limita el daño de un error. | Prueba nueva que intenta usar una herramienta fuera de lista y debe terminar en `recusado` |
 
 ## 3. Tecnologías
 
@@ -54,6 +57,7 @@ Responder dudas de los pasajeros de Brisa Aérea con la regla vigente de la ANAC
 7. Un agente se separa en otro servicio solo si hay un motivo. Entre servicios, el estado de la sesión no se comparte: lo necesario viaja en el mensaje.
 
 **Hoy falta:** las imágenes de Cloud Run y Cloud Build todavía usan Python 3.12. Hay un solo agente, en Cloud Run; en Agent Runtime todavía no hay nada creado. Lo publicado sigue en São Paulo hasta hacer la migración.
+**Identidad (decisión):** no se usa identidad SPIFFE por instancia, delegación OAuth ni perímetro VPC-SC, porque ninguna spec los necesita (regla 3). Se reabren si llega un segundo agente, si un agente consulta datos del pasajero, o antes de atender pasajeros reales junto con la revisión de la LGPD.
 
 ## 4. Calidad: cuándo se puede publicar
 1. Pasan todas las pruebas de código.
@@ -85,6 +89,7 @@ Responder dudas de los pasajeros de Brisa Aérea con la regla vigente de la ANAC
 5. Todo error encontrado se convierte en una prueba antes de corregirlo.
 6. Toda spec que cambie lo que hace el agente dice cómo se observa: qué señal se mira, cuál es su límite y qué se hace si se pasa.
 7. Las señales se revisan una vez por semana (ver `docs/RUTINA_OBSERVAR.md`). Muestran el problema; el cambio se decide en la spec.
+8. Una tarea está terminada solo cuando cumple los criterios de su spec, pasan las pruebas afectadas, los documentos están al día y queda evidencia guardada. Lo que no se pudo probar se escribe, con su riesgo.
 
 ## 7. Cómo cambia este documento
 Se anota qué cambió, por qué y la versión nueva. Después se revisa qué specs quedan afectadas.
@@ -100,3 +105,4 @@ Se anota qué cambió, por qué y la versión nueva. Después se revisa qué spe
 | 0.7 | 31/12/2026 | Se observa el uso real: cada spec define sus señales y se revisan cada semana. Las pruebas solo detectan lo que alguien previó |
 | 0.8 | 31/12/2026 | Si una capa de calidad falla, no se publica. Sin esta regla, los mínimos eran solo una recomendación |
 | 1.0 | 31/12/2026 | El agente recuerda el caso, no a la persona. Así no hay que repetir los hechos y se guarda lo mínimo. Ya no quedan decisiones pendientes |
+| 1.1 | 02/01/2027 | Se añade la identidad del agente: cuenta por función sin llaves, registro con instancia y versión, herramientas negadas por defecto (P8 a P10). Se define cuándo una tarea está terminada (sección 6, regla 8), para no dar nada por hecho sin evidencia |
