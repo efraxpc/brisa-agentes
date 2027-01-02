@@ -1,0 +1,4 @@
+# Mesmo fim de linha no Windows e no Linux (WSL)
+* text=auto eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf
